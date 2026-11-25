@@ -13,7 +13,7 @@
   "Return a notification timeline payload containing ENTRIES."
   (let ((value `((instructions . (((entries . ,entries)))))))
     (dolist (key (reverse '(data viewer_v2 user_results result
-                                notification_timeline timeline))
+                            notification_timeline timeline))
                  value)
       (setq value (list (cons key value))))))
 
@@ -22,15 +22,15 @@
   (let* ((notification
           '((entryId . "notification-entry")
             (content . ((itemContent . ((id . "notification-1")
-             (notification_icon . "heart_icon")
-             (rich_message . ((text . "Alice liked your post")))
-             (timestamp_ms . "1700000000000")
-             (template . ((target_objects . (((tweet_results . ((result . ((rest_id . "123")
-              (legacy . ((full_text . "Post"))))))))))))))))))
+                                        (notification_icon . "heart_icon")
+                                        (rich_message . ((text . "Alice liked your post")))
+                                        (timestamp_ms . "1700000000000")
+                                        (template . ((target_objects . (((tweet_results . ((result . ((rest_id . "123")
+                                                                                                      (legacy . ((full_text . "Post"))))))))))))))))))
          (cursor
           '((entryId . "cursor-bottom")
             (content . ((cursorType . "Bottom")
-                          (value . "next")))))
+                        (value . "next")))))
          (payload (chirp-notifications-test--timeline-payload
                    (list notification cursor)))
          operation variables result envelope failure)

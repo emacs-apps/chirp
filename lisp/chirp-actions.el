@@ -373,7 +373,7 @@ when the request succeeds."
        (message "%s" success-message)))))
 
 (defun chirp-actions--toggle-state (state-key command-on command-off count-key
-                                              success-on success-off)
+                                    success-on success-off)
   "Toggle the current tweet STATE-KEY using COMMAND-ON and COMMAND-OFF.
 
 Adjust COUNT-KEY and display SUCCESS-ON or SUCCESS-OFF for the resulting state."
@@ -533,20 +533,20 @@ Adjust COUNT-KEY and display SUCCESS-ON or SUCCESS-OFF for the resulting state."
              settled)
         (cl-labels
             ((publish-state
-              (state)
-              (chirp-actions--publish-tweet-result
-               app surfaces
-               (list 'chirp-tweet-state tweet-id :poll-vote-state state)))
+               (state)
+               (chirp-actions--publish-tweet-result
+                app surfaces
+                (list 'chirp-tweet-state tweet-id :poll-vote-state state)))
              (fail
-              (error-message)
-              (unless settled
-                (setq settled t)
-                (when (appkit-app-live-p app)
-                  (appkit-app-send app '(chirp-invalidate-cache))
-                  (publish-state
-                   (and (chirp-actions--unknown-write-outcome-p error-message)
-                        'unknown))
-                  (chirp-actions-show-error error-message)))))
+               (error-message)
+               (unless settled
+                 (setq settled t)
+                 (when (appkit-app-live-p app)
+                   (appkit-app-send app '(chirp-invalidate-cache))
+                   (publish-state
+                    (and (chirp-actions--unknown-write-outcome-p error-message)
+                         'unknown))
+                   (chirp-actions-show-error error-message)))))
           (publish-state 'pending)
           (condition-case err
               (chirp-backend-vote-poll
@@ -684,9 +684,11 @@ REPEAT-PROMPT is asked when the previous write has an unknown outcome."
   (chirp-compose--owner)
   (let* ((buffer (current-buffer))
          (owner (appkit-compose-submission-begin
-                 :label label :repeat-prompt repeat-prompt)))
+                 :label label
+                 :repeat-prompt repeat-prompt)))
     (appkit-compose-operation-update
-     owner :cancel-function (lambda () (chirp-compose--abort buffer owner)))
+     owner
+     :cancel-function (lambda () (chirp-compose--abort buffer owner)))
     (appkit-chat-compose-refresh)
     owner))
 
@@ -1110,7 +1112,8 @@ A media ID the server already stores is reused instead of uploading the file."
                           ("video" "video/mp4")
                           ("animated_gif" "image/gif")
                           (_ "image/jpeg"))
-            :width width :height height)))
+            :width width
+            :height height)))
       (setf (appkit-attachment-description attachment) description
             (appkit-attachment-options attachment)
             (list :type type :preview-url preview-url))
@@ -1253,8 +1256,8 @@ the last one."
                   '("Sending quote tweet..." . "Quote tweet sent."))
                  (t '("Sending post..." . "Post sent.")))))
     (chirp-compose--submitting owner sending
-        (concat "Previous send outcome is unknown; "
-                "the post may already exist. Send again? ")
+                               (concat "Previous send outcome is unknown; "
+                                       "the post may already exist. Send again? ")
       (chirp-compose--send-next owner source-buffer draft items 0 nil sent)
       (when (appkit-compose-operation-current-p owner)
         (message "%s" sending)))))
@@ -1283,8 +1286,8 @@ the last one."
   (chirp-compose--ensure-idle)
   (let ((draft (plist-get (appkit-compose-capture) :value)))
     (chirp-compose--submitting owner "Saving draft..."
-        (concat "Previous save outcome is unknown; "
-                "the draft may already exist. Save again? ")
+                               (concat "Previous save outcome is unknown; "
+                                       "the draft may already exist. Save again? ")
       (apply
        #'chirp-backend-save-draft
        :kind (plist-get draft :kind)
@@ -1319,8 +1322,8 @@ for a local date and time."
   (let ((source-buffer chirp-compose-source-buffer)
         (draft (plist-get (appkit-compose-capture) :value)))
     (chirp-compose--submitting owner "Scheduling post..."
-        (concat "Previous schedule outcome is unknown; "
-                "the post may already exist. Schedule again? ")
+                               (concat "Previous schedule outcome is unknown; "
+                                       "the post may already exist. Schedule again? ")
       (apply
        #'chirp-backend-schedule
        :kind (plist-get draft :kind)

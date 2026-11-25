@@ -72,13 +72,11 @@
           (plist-get (plist-get state :status) :phase) 'idle
           (plist-get (plist-get state :status) :message) nil)
     (appkit-surface-post view
-                         (appkit-projection-change-create
-                          :position
-                          (plist-get
-                           (list
-                            :position
-                            'first)
-                           :position)))
+                         (appkit-projection-change-create :position (plist-get
+                                                                     (list
+                                                                      :position
+                                                                      'first)
+                                                                     :position)))
     (appkit-surface-post view
                          (appkit-projection-change-create
                           :full-p t

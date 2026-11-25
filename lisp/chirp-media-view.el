@@ -228,8 +228,12 @@ list."
                      (error "Inline video session has closed"))
                    (appkit-media-present-video-inline inline title :buffer viewer))
                  (video-p
-                  (appkit-media-present-video-session session title :buffer viewer :start t))
-                 (t (video-open file :kind 'image :buffer viewer))))
+                  (appkit-media-present-video-session session title
+                                                      :buffer viewer
+                                                      :start t))
+                 (t (video-open file
+                                :kind 'image
+                                :buffer viewer))))
           (with-current-buffer viewer
             (chirp-media-view--set-state media-list index title (and (not video-p) file))
             (pcase-let (((map :source-buffer :anchor :window-state) intent))
@@ -358,11 +362,15 @@ list."
                 :failure #'chirp-media-view--failed))))))
     ('closed
      (setf (plist-get model :media-phase) 'idle)
-     (appkit-next :model model :render (appkit-projection-change-create :frame-p t)))
+     (appkit-next
+      :model model
+      :render (appkit-projection-change-create :frame-p t)))
     ('failed
      (setf (plist-get model :media-phase) 'failed
            (plist-get model :media-error) (nth 2 message))
-     (appkit-next :model model :render (appkit-projection-change-create :frame-p t)))
+     (appkit-next
+      :model model
+      :render (appkit-projection-change-create :frame-p t)))
     ('cancel
      (setf (plist-get model :media-intent) nil
            (plist-get model :media-phase) 'idle)

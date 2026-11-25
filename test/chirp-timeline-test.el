@@ -42,7 +42,7 @@
               (((symbol-function 'chirp-backend-feed)
                 (lambda
                   (callback &optional following _errback _max-results
-                            _cursor owner)
+                   _cursor owner)
                   (push
                    (list :callback callback :following following
                          :owner owner)
@@ -217,7 +217,6 @@
                         "new"))))))
       (chirp-stop) (when (buffer-live-p buffer) (kill-buffer buffer)))))
 
-
 (ert-deftest chirp-primary-superseding-request-cancels-old-transport ()
   "Starting a replacement generation cancels the prior retrieval buffer."
   (let ((chirp--app nil) buffer requests canceled)
@@ -327,7 +326,7 @@
               (((symbol-function 'chirp-backend-feed)
                 (lambda
                   (success following _errback _max-results cursor
-                           owner)
+                   owner)
                   (setq requests
                         (append requests
                                 (list
@@ -395,7 +394,7 @@
         (save-window-excursion
           (cl-letf (((symbol-function 'chirp-backend-feed)
                      (lambda (success _following errback _max-results cursor
-                                      _owner)
+                              _owner)
                        (setq requests
                              (append requests
                                      (list (list :success success :errback errback
@@ -465,7 +464,7 @@
               (((symbol-function 'chirp-backend-feed)
                 (lambda
                   (success _following errback _max-results cursor
-                           _owner)
+                   _owner)
                   (setq requests
                         (append requests
                                 (list
@@ -535,53 +534,53 @@
                        (lambda (_args success &optional _error)
                          (funcall success nil nil)))
                       ((symbol-function 'y-or-n-p) (lambda (&rest _) t)))
-            (setq buffer (chirp-timeline-open-home))
-            (let
-                ((view
-                  (with-current-buffer buffer
-                    (appkit-current-surface))))
-              (funcall (nth 0 callbacks)
-                       (list
-                        '(:kind tweet :id "1" :text "Home" :liked-p
-                          nil))
-                       nil)
-              (appkit-loop-run-pass (appkit-surface-loop view))
-              (with-current-buffer buffer
-                (chirp-toggle-home-following))
-              (funcall (nth 1 callbacks)
-                       (list
-                        '(:kind tweet :id "1" :text "Following"
-                          :liked-p nil))
-                       nil)
-              (appkit-loop-run-pass (appkit-surface-loop view))
-              (with-current-buffer buffer
-                (chirp-toggle-home-following))
-              (appkit-loop-run-pass (appkit-surface-loop view))
-              (with-current-buffer buffer
-                (goto-char (point-min))
-                (search-forward "Home")
-                (chirp-like-at-point))
-              (appkit-loop-run-pass (appkit-surface-loop view))
+              (setq buffer (chirp-timeline-open-home))
               (let
-                  ((states
-                    (chirp--session-primary-feed-states
-                     (chirp--session))))
-                (should
-                 (plist-get
-                  (car (plist-get (gethash 'home states) :items))
-                  :liked-p))
-                (should
-                 (plist-get
-                  (car (plist-get (gethash 'following states) :items))
-                  :liked-p))
+                  ((view
+                    (with-current-buffer buffer
+                      (appkit-current-surface))))
+                (funcall (nth 0 callbacks)
+                         (list
+                          '(:kind tweet :id "1" :text "Home" :liked-p
+                            nil))
+                         nil)
+                (appkit-loop-run-pass (appkit-surface-loop view))
+                (with-current-buffer buffer
+                  (chirp-toggle-home-following))
+                (funcall (nth 1 callbacks)
+                         (list
+                          '(:kind tweet :id "1" :text "Following"
+                            :liked-p nil))
+                         nil)
+                (appkit-loop-run-pass (appkit-surface-loop view))
+                (with-current-buffer buffer
+                  (chirp-toggle-home-following))
+                (appkit-loop-run-pass (appkit-surface-loop view))
                 (with-current-buffer buffer
                   (goto-char (point-min))
                   (search-forward "Home")
-                  (chirp-delete-at-point))
+                  (chirp-like-at-point))
                 (appkit-loop-run-pass (appkit-surface-loop view))
-                (should-not (plist-get (gethash 'home states) :items))
-                (should-not
-                 (plist-get (gethash 'following states) :items)))))))
+                (let
+                    ((states
+                      (chirp--session-primary-feed-states
+                       (chirp--session))))
+                  (should
+                   (plist-get
+                    (car (plist-get (gethash 'home states) :items))
+                    :liked-p))
+                  (should
+                   (plist-get
+                    (car (plist-get (gethash 'following states) :items))
+                    :liked-p))
+                  (with-current-buffer buffer
+                    (goto-char (point-min))
+                    (search-forward "Home")
+                    (chirp-delete-at-point))
+                  (appkit-loop-run-pass (appkit-surface-loop view))
+                  (should-not (plist-get (gethash 'home states) :items))
+                  (should-not
+                   (plist-get (gethash 'following states) :items)))))))
       (chirp-stop) (when (buffer-live-p buffer) (kill-buffer buffer)))))
 
 (ert-deftest chirp-primary-quoted-action-invalidates-owning-row ()
@@ -745,12 +744,12 @@
                             (list '((id . "1")
                                     (text . "normal")
                                     (author . ((screenName . "alice")
-                                                 (name . "Alice"))))
+                                               (name . "Alice"))))
                                   '((id . "2")
                                     (text . "ad")
                                     (isPromoted . t)
                                     (author . ((screenName . "brand")
-                                                 (name . "Brand")))))))
+                                               (name . "Brand")))))))
                    '("1")))))
 
 (ert-deftest chirp-top-level-tweets-from-x-keep-retweet-identity ()
@@ -758,11 +757,11 @@
   (let* ((retweeter
           '((rest_id . "10")
             (legacy . ((screen_name . "alice")
-                         (name . "Alice")))))
+                       (name . "Alice")))))
          (author
           '((rest_id . "20")
             (legacy . ((screen_name . "bob")
-                         (name . "Bob")))))
+                       (name . "Bob")))))
          (original
           `((rest_id . "200")
             (core . ((user_results . ((result . ,author)))))
@@ -771,7 +770,7 @@
           `((rest_id . "100")
             (core . ((user_results . ((result . ,retweeter)))))
             (legacy . ((full_text . "RT @bob: Original post")
-             (retweeted_status_result . ((result . ,original)))))))
+                       (retweeted_status_result . ((result . ,original)))))))
          (tweets (chirp--top-level-tweets-from-x
                   (list retweet original))))
     (should (equal (mapcar (lambda (tweet) (plist-get tweet :id))
@@ -851,12 +850,12 @@
                             (list '((id . "1")
                                     (text . "normal")
                                     (author . ((screenName . "alice")
-                                                 (name . "Alice"))))
+                                               (name . "Alice"))))
                                   '((id . "2")
                                     (text . "ad")
                                     (isPromoted . t)
                                     (author . ((screenName . "brand")
-                                                 (name . "Brand")))))))
+                                               (name . "Brand")))))))
                    '("1" "2")))))
 
 (ert-deftest chirp-status-appears-in-mode-line ()
@@ -1262,7 +1261,7 @@
                        (list (list :kind 'tweet :id "late" :text "Late")) nil)
               (chirp-timeline-test--drain view)
               (should (equal (mapcar (lambda (tweet) (plist-get tweet :id))
-                                    (plist-get state :items))
+                                     (plist-get state :items))
                              '("current")))
               (should (eq (plist-get (plist-get state :status) :phase) 'idle))
               (with-current-buffer buffer
@@ -1270,7 +1269,7 @@
                 (should-not (string-search "Canceled" (buffer-string)))))))
       (chirp-stop)
       (dolist (target (cons buffer (mapcar (lambda (item) (plist-get item :buffer))
-                                         requests)))
+                                           requests)))
         (when (buffer-live-p target) (kill-buffer target))))))
 
 (ert-deftest chirp-primary-synchronous-result-retires-transport-authority ()
@@ -1312,7 +1311,7 @@
                 (should-not (string-search "Duplicate" (buffer-string)))))))
       (chirp-stop)
       (dolist (target (cons buffer (mapcar (lambda (item) (plist-get item :buffer))
-                                         requests)))
+                                           requests)))
         (when (buffer-live-p target) (kill-buffer target))))))
 
 (ert-deftest chirp-primary-switch-rejects-results-from-previous-visit ()
@@ -1341,7 +1340,7 @@
                        (list (list :kind 'tweet :id "home" :text "Current Home")) nil)
               (chirp-timeline-test--drain view)
               (should (equal (mapcar (lambda (tweet) (plist-get tweet :id))
-                                    (plist-get (appkit-surface-model view) :items))
+                                     (plist-get (appkit-surface-model view) :items))
                              '("home")))
               (with-current-buffer buffer
                 (should (string-search "Current Home" (buffer-string)))
@@ -1387,7 +1386,7 @@
                          '((pagination (nextCursor . "head-cursor"))))
                 (chirp-timeline-test--drain view)
                 (should (equal (mapcar (lambda (tweet) (plist-get tweet :id))
-                                      (plist-get home :items))
+                                       (plist-get home :items))
                                '("one" "two" "three")))
                 (should (equal (plist-get (plist-get home :page) :next-cursor)
                                "page-3"))
@@ -1400,7 +1399,7 @@
                 (should (= (length requests) 4))
                 (should (eq home (appkit-surface-model view)))
                 (should (equal (mapcar (lambda (tweet) (plist-get tweet :id))
-                                      (plist-get home :pending-new-items))
+                                       (plist-get home :pending-new-items))
                                '("new")))
                 (with-current-buffer buffer
                   (should (= (point) position))
@@ -1438,7 +1437,7 @@
                 (with-current-buffer buffer (chirp-load-more))
                 (should (= (length requests) 2))
                 (should (equal (mapcar (lambda (tweet) (plist-get tweet :id))
-                                      (plist-get (appkit-surface-model view) :items))
+                                       (plist-get (appkit-surface-model view) :items))
                                '("one" "two"))))))
         (chirp-stop)
         (when (buffer-live-p buffer) (kill-buffer buffer))))))
@@ -1580,11 +1579,11 @@
      (unwind-protect
          (save-window-excursion
            (cl-labels ((fetch (success &optional failure count cursor)
-                        (setq requests
-                              (append requests
-                                      (list (list :success success :failure failure
-                                                  :count count :cursor cursor))))
-                        nil))
+                         (setq requests
+                               (append requests
+                                       (list (list :success success :failure failure
+                                                   :count count :cursor cursor))))
+                         nil))
              (cl-letf (((symbol-function 'chirp-backend-bookmarks) #'fetch)
                        ((symbol-function 'chirp-backend-likes)
                         (lambda (handle success &optional failure count cursor)
@@ -1650,7 +1649,7 @@
             (should (= (point) saved-point))
             (should (= (window-start (selected-window)) saved-start))
             (should (equal (mapcar (lambda (tweet) (plist-get tweet :id))
-                                  (plist-get (appkit-surface-model view) :items))
+                                   (plist-get (appkit-surface-model view) :items))
                            '("1" "2" "3")))
             (chirp-load-more)
             (funcall (plist-get (nth 3 requests) :success) nil
@@ -1690,7 +1689,7 @@
                '((pagination (nextCursor . "new-cursor"))))
       (chirp-timeline-test--drain view)
       (should (equal (mapcar (lambda (tweet) (plist-get tweet :id))
-                            (plist-get (appkit-surface-model view) :items))
+                             (plist-get (appkit-surface-model view) :items))
                      '("new")))
       (with-current-buffer buffer (chirp-load-more))
       (should (equal (plist-get (nth 3 requests) :cursor) "new-cursor"))

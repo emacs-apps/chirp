@@ -85,7 +85,7 @@
 (defun chirp-profile--header-text (state)
   "Return generated profile chrome and empty/error text for STATE."
   (map-let (:user :mode :modes :items :timeline-ready
-                  (:status (map :phase :message))) state
+            (:status (map :phase :message))) state
     (with-temp-buffer
       (when user
         (chirp-render-insert-user-summary user)
@@ -168,8 +168,8 @@ This runs inside the owning Surface's update, never in a transport callback."
            keys)
       (dolist (user users)
         (map-let (:id (:handle user-handle)
-                      (:viewer-following-p old-state)
-                      (:followers follower-count)) user
+                  (:viewer-following-p old-state)
+                  (:followers follower-count)) user
           (when (and user
                      (equal handle
                             (chirp-backend--normalize-handle user-handle)))

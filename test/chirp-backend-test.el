@@ -101,20 +101,20 @@ NESTED-ENTRY-ID identifies the tweet's occurrence inside the module."
   "Return a legacy poll card with COUNTS, SELECTED, FINAL, and END bindings."
   (copy-tree
    `((name . "poll4choice_text_only")
-    (url . "card://2105977651903004673")
-    (binding_values
-     . ,(append
-         (cl-loop for label in '("Both" "Only the first" "Only the second" "Neither")
-                  for count in (or counts '(125 82 67 25))
-                  for index from 1
-                  append
-                  (list (cons (intern (format "choice%d_label" index))
-                              `((string_value . ,label)))
-                        (cons (intern (format "choice%d_count" index))
-                              `((string_value . ,(number-to-string count))))))
-         `((counts_are_final . ((boolean_value . ,final)))
-           (end_datetime_utc . ((string_value . ,(or end "2100-01-01T00:00:00Z")))))
-         (when selected `((selected_choice . ((string_value . ,selected))))))))))
+     (url . "card://2105977651903004673")
+     (binding_values
+      . ,(append
+          (cl-loop for label in '("Both" "Only the first" "Only the second" "Neither")
+                   for count in (or counts '(125 82 67 25))
+                   for index from 1
+                   append
+                   (list (cons (intern (format "choice%d_label" index))
+                               `((string_value . ,label)))
+                         (cons (intern (format "choice%d_count" index))
+                               `((string_value . ,(number-to-string count))))))
+          `((counts_are_final . ((boolean_value . ,final)))
+            (end_datetime_utc . ((string_value . ,(or end "2100-01-01T00:00:00Z")))))
+          (when selected `((selected_choice . ((string_value . ,selected))))))))))
 
 (defun chirp-backend-test--poll-tweet (&optional card)
   "Return a raw tweet carrying CARD or the four-choice poll fixture."
@@ -200,7 +200,7 @@ NESTED-ENTRY-ID identifies the tweet's occurrence inside the module."
                    `((rest_id . "11")
                      (legacy . ((retweeted_status_result . ((result . ,raw)))))))))
     (should (= (plist-get (plist-get (plist-get quote :quoted-tweet) :poll)
-                         :total-votes) 299))
+                          :total-votes) 299))
     (should (equal (plist-get retweet :id) "2105977652825796816"))
     (should (equal (plist-get retweet :retweet-id) "11"))
     (should (= (plist-get (plist-get retweet :poll) :total-votes) 299))))
@@ -208,8 +208,8 @@ NESTED-ENTRY-ID identifies the tweet's occurrence inside the module."
 (ert-deftest chirp-poll-hides-card-placeholders-without-hiding-external-links ()
   "Poll attachment URLs disappear while ordinary links remain useful."
   (dolist (entities '(nil
-                     (((url . "https://t.co/poll") (expanded_url . "card://2105977651903004673")
-                       (indices . (5 22))))))
+                      (((url . "https://t.co/poll") (expanded_url . "card://2105977651903004673")
+                        (indices . (5 22))))))
     (let ((raw (chirp-backend-test--poll-tweet)))
       (setf (alist-get 'legacy raw)
             `((full_text . "Vote https://t.co/poll")
@@ -260,8 +260,8 @@ NESTED-ENTRY-ID identifies the tweet's occurrence inside the module."
                               `((card . ,(chirp-backend-test--poll-card
                                           '(130 90 68 25))))))))
           (chirp-backend-vote-poll tweet "2"
-                                  (lambda (poll _envelope) (setq result poll))
-                                  #'ert-fail)
+                                   (lambda (poll _envelope) (setq result poll))
+                                   #'ert-fail)
           (should (= (plist-get result :total-votes) 313))
           (should (= (plist-get (nth 1 (plist-get result :options)) :count) 90))
           (should (equal (plist-get result :selected-choice) "2"))
@@ -286,14 +286,14 @@ NESTED-ENTRY-ID identifies the tweet's occurrence inside the module."
                                  (chirp-backend-test--poll-tweet
                                   (chirp-backend-test--poll-card '(126 90 67 25) "2"))))))))
           (chirp-backend-vote-poll tweet "2"
-                                  (lambda (poll _envelope) (setq result poll))
-                                  #'ert-fail)
+                                   (lambda (poll _envelope) (setq result poll))
+                                   #'ert-fail)
           (should (= (plist-get result :total-votes) 308))
           (should (equal (plist-get result :selected-choice) "2"))
           (setq fail-refresh t result nil)
           (chirp-backend-vote-poll tweet "2"
-                                  (lambda (&rest _) (ert-fail "Unexpected success"))
-                                  (lambda (text) (setq failure text)))
+                                   (lambda (&rest _) (ert-fail "Unexpected success"))
+                                   (lambda (text) (setq failure text)))
           (should (string-prefix-p "X write outcome is unknown" failure))
           (should (string-match-p "offline" failure)))
       (chirp-stop))))
@@ -1236,7 +1236,7 @@ NESTED-ENTRY-ID identifies the tweet's occurrence inside the module."
           (cl-letf
               (((symbol-function 'chirp-x-graphql-request)
                 (lambda (request-operation request-variables callback
-                                           &rest _options)
+                         &rest _options)
                   (setq request-count (1+ request-count)
                         operation request-operation
                         variables request-variables)
@@ -1471,7 +1471,7 @@ NESTED-ENTRY-ID identifies the tweet's occurrence inside the module."
                          (funcall callback "media-1")))
                       ((symbol-function 'chirp-x-graphql-request)
                        (lambda (_operation request-variables callback
-                                           &rest _options)
+                                &rest _options)
                          (setq variables request-variables)
                          (funcall
                           callback
@@ -1510,7 +1510,7 @@ NESTED-ENTRY-ID identifies the tweet's occurrence inside the module."
   (let (operation variables result)
     (cl-letf (((symbol-function 'chirp-x-graphql-request)
                (lambda (request-operation request-variables callback
-                                          &rest _options)
+                        &rest _options)
                  (setq operation request-operation
                        variables request-variables)
                  (funcall
@@ -1577,7 +1577,7 @@ NESTED-ENTRY-ID identifies the tweet's occurrence inside the module."
   (let (operation variables result)
     (cl-letf (((symbol-function 'chirp-x-graphql-request)
                (lambda (request-operation request-variables callback
-                                          &rest _options)
+                        &rest _options)
                  (setq operation request-operation
                        variables request-variables)
                  (funcall callback
@@ -1604,7 +1604,7 @@ NESTED-ENTRY-ID identifies the tweet's occurrence inside the module."
   (let (operation variables)
     (cl-letf (((symbol-function 'chirp-x-graphql-request)
                (lambda (request-operation request-variables callback
-                                          &rest _options)
+                        &rest _options)
                  (setq operation request-operation
                        variables request-variables)
                  (funcall callback '((data . nil))))))
@@ -1650,7 +1650,7 @@ NESTED-ENTRY-ID identifies the tweet's occurrence inside the module."
                        (funcall callback "media-1")))
                     ((symbol-function 'chirp-x-graphql-request)
                      (lambda (_operation request-variables callback
-                                         &rest _options)
+                              &rest _options)
                        (setq variables request-variables)
                        (funcall callback
                                 (chirp-backend-test--tweet-id-payload "1")))))
@@ -1690,7 +1690,7 @@ NESTED-ENTRY-ID identifies the tweet's occurrence inside the module."
   (let (operation variables result)
     (cl-letf (((symbol-function 'chirp-x-graphql-request)
                (lambda (request-operation request-variables callback
-                                          &rest _options)
+                        &rest _options)
                  (setq operation request-operation
                        variables request-variables)
                  (funcall callback

@@ -222,77 +222,77 @@ same large media bounds; multiple items use carousel cover boxes."
                 :overflow-p nil
                 :fit nil))
       (pcase-let* ((default (list :ratio 0.68 :offset 0))
-             (maximum
-              (list :ratio chirp-media-layout-carousel-max-height-ratio
-                    :offset 0))
-             (fit (chirp-media-layout--carousel-fit-candidate aspects))
-             (base
-              (if (or (null fit)
-                      (< (plist-get fit :ratio)
-                         (plist-get default :ratio)))
-                  default
-                (chirp-media-layout--lower-ratio fit maximum)))
-             ((map (:ratio base-ratio)) base)
-             (candidate
-              (cond
-               ((= (length aspects) 2)
-                (let ((two-fit
-                       (chirp-media-layout--carousel-fit-candidate aspects)))
-                  (if (or (null two-fit)
-                          (>= (map-elt two-fit :ratio) base-ratio)
-                          (< (chirp-media-layout--carousel-visible-ratio
-                              base-ratio aspects)
-                             0.33))
-                      base
-                    two-fit)))
-               ((>= (- 1
-                       (chirp-media-layout--carousel-visible-ratio
-                        base-ratio aspects))
-                    0.33)
-                base)
-               (t
-                (let ((portrait
-                       (chirp-media-layout--carousel-portrait-candidate
-                        aspects)))
-                  (if (null portrait)
-                      base
-                    (setq portrait
-                          (chirp-media-layout--lower-ratio portrait maximum))
-                    (when-let* ((first-two
-                                 (cl-remove-if-not
-                                  (lambda (aspect)
-                                    (and (numberp aspect) (> aspect 0)))
-                                  (seq-take aspects 2)))
-                                ((not (null first-two))))
-                      (let ((cap
-                             (apply #'min
-                                    (mapcar
-                                     (lambda (aspect) (/ 0.8 aspect))
-                                     first-two))))
-                        (setq portrait
-                              (chirp-media-layout--lower-ratio
-                               portrait
-                               (list :ratio cap :offset 0)))))
-                    (if (> (map-elt portrait :ratio) base-ratio)
-                        portrait
-                      base))))))
-             ((map (:ratio height-ratio) :offset) candidate)
-             (height
-              (max 1
-                   (round
-                    (+ (* container-width height-ratio)
-                       offset))))
-             (item-aspects
-              (mapcar
-               (lambda (aspect)
-                 (/ (chirp-media-layout--carousel-width-ratio
-                     height-ratio aspect)
-                    height-ratio))
-               aspects))
-             (widths
-              (mapcar (lambda (aspect)
-                        (max 1 (round (* height aspect))))
-                      item-aspects)))
+                   (maximum
+                    (list :ratio chirp-media-layout-carousel-max-height-ratio
+                          :offset 0))
+                   (fit (chirp-media-layout--carousel-fit-candidate aspects))
+                   (base
+                    (if (or (null fit)
+                            (< (plist-get fit :ratio)
+                               (plist-get default :ratio)))
+                        default
+                      (chirp-media-layout--lower-ratio fit maximum)))
+                   ((map (:ratio base-ratio)) base)
+                   (candidate
+                    (cond
+                     ((= (length aspects) 2)
+                      (let ((two-fit
+                             (chirp-media-layout--carousel-fit-candidate aspects)))
+                        (if (or (null two-fit)
+                                (>= (map-elt two-fit :ratio) base-ratio)
+                                (< (chirp-media-layout--carousel-visible-ratio
+                                    base-ratio aspects)
+                                   0.33))
+                            base
+                          two-fit)))
+                     ((>= (- 1
+                             (chirp-media-layout--carousel-visible-ratio
+                              base-ratio aspects))
+                          0.33)
+                      base)
+                     (t
+                      (let ((portrait
+                             (chirp-media-layout--carousel-portrait-candidate
+                              aspects)))
+                        (if (null portrait)
+                            base
+                          (setq portrait
+                                (chirp-media-layout--lower-ratio portrait maximum))
+                          (when-let* ((first-two
+                                       (cl-remove-if-not
+                                        (lambda (aspect)
+                                          (and (numberp aspect) (> aspect 0)))
+                                        (seq-take aspects 2)))
+                                      ((not (null first-two))))
+                            (let ((cap
+                                   (apply #'min
+                                          (mapcar
+                                           (lambda (aspect) (/ 0.8 aspect))
+                                           first-two))))
+                              (setq portrait
+                                    (chirp-media-layout--lower-ratio
+                                     portrait
+                                     (list :ratio cap :offset 0)))))
+                          (if (> (map-elt portrait :ratio) base-ratio)
+                              portrait
+                            base))))))
+                   ((map (:ratio height-ratio) :offset) candidate)
+                   (height
+                    (max 1
+                         (round
+                          (+ (* container-width height-ratio)
+                             offset))))
+                   (item-aspects
+                    (mapcar
+                     (lambda (aspect)
+                       (/ (chirp-media-layout--carousel-width-ratio
+                           height-ratio aspect)
+                          height-ratio))
+                     aspects))
+                   (widths
+                    (mapcar (lambda (aspect)
+                              (max 1 (round (* height aspect))))
+                            item-aspects)))
         (list :height height
               :widths widths
               :overflow-p

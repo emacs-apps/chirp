@@ -12,7 +12,7 @@
 
 (defun chirp-thread-test--render-view
     (scratch title refresh tweets &optional anchor-id display-p
-             focus-id)
+     focus-id)
   "Render TWEETS through the production thread view for one test SCRATCH."
   (let*
       ((view

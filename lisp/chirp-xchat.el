@@ -656,71 +656,71 @@ REQUIRE-DELETION-FLAG-P rejects responses that omit the deletion flag."
     (unless (and detail (chirp-object-p detail))
       (error "XChat conversation is missing its detail"))
     (let-alist detail
-    (let* ((type (chirp-xchat--conversation-type detail))
-           (has-more
-            (chirp-xchat--required-boolean item 'has_more "conversation history flag"))
-           (deletion-cell
-            (assq 'is_deleted_by_viewer item))
-           (deleted
-            (and (or deletion-cell require-deletion-flag-p)
-                 (chirp-xchat--required-boolean item 'is_deleted_by_viewer "conversation deletion flag"))))
-      (unless deleted
-        (let* ((id (chirp-first-nonblank .conversation_id))
-               (raw-participants .participants_results)
-               (_ (unless (listp raw-participants)
-                    (error "XChat conversation has invalid participants")))
-               (participants
-                (mapcar #'chirp-xchat--decode-user raw-participants))
-               (events
-                (chirp-xchat--decode-events
-                 (chirp-xchat--item-encoded-events item)))
-               (foreign-event
-                (and id
-                     (cl-find-if
-                      (lambda (event)
-                        (not (equal (plist-get event :conversation-id) id)))
-                      events)))
-               (latest (car (last events)))
-               (older-cursor (chirp-xchat--older-cursor events))
-               (group-metadata .group_metadata)
-               (participant-title
-                (string-join
-                 (delq nil
-                       (mapcar
-                        (lambda (user)
-                          (or (plist-get user :name)
-                              (and-let* ((handle (plist-get user :handle)))
-                                (concat "@" handle))))
-                        participants))
-                 ", "))
-               (title
-                (or (chirp-first-nonblank
-                     (and (chirp-object-p group-metadata)
-                          (alist-get 'group_name group-metadata))
-                     participant-title)
-                    (if (eq type 'group)
-                        "Group conversation"
-                      "Direct message"))))
-          (unless id
-            (error "XChat conversation has no identity"))
-          (when foreign-event
-            (error "XChat inbox returned an event for another conversation"))
-          (when (and has-more (null older-cursor))
-            (error "XChat conversation has more events but no history cursor"))
-          (list :id id
-                :type type
-                :title title
-                :participants participants
-                :events events
-                :latest-event latest
-                :preview (and latest (chirp-xchat-event-label latest))
-                :updated-at-msec
-                (and latest (plist-get latest :created-at-msec))
-                :muted-p (and .is_muted t)
-                :message-request-p
-                (and latest (plist-get latest :message-request-p))
-                :has-more has-more
-                :older-cursor older-cursor)))))))
+      (let* ((type (chirp-xchat--conversation-type detail))
+             (has-more
+              (chirp-xchat--required-boolean item 'has_more "conversation history flag"))
+             (deletion-cell
+              (assq 'is_deleted_by_viewer item))
+             (deleted
+              (and (or deletion-cell require-deletion-flag-p)
+                   (chirp-xchat--required-boolean item 'is_deleted_by_viewer "conversation deletion flag"))))
+        (unless deleted
+          (let* ((id (chirp-first-nonblank .conversation_id))
+                 (raw-participants .participants_results)
+                 (_ (unless (listp raw-participants)
+                      (error "XChat conversation has invalid participants")))
+                 (participants
+                  (mapcar #'chirp-xchat--decode-user raw-participants))
+                 (events
+                  (chirp-xchat--decode-events
+                   (chirp-xchat--item-encoded-events item)))
+                 (foreign-event
+                  (and id
+                       (cl-find-if
+                        (lambda (event)
+                          (not (equal (plist-get event :conversation-id) id)))
+                        events)))
+                 (latest (car (last events)))
+                 (older-cursor (chirp-xchat--older-cursor events))
+                 (group-metadata .group_metadata)
+                 (participant-title
+                  (string-join
+                   (delq nil
+                         (mapcar
+                          (lambda (user)
+                            (or (plist-get user :name)
+                                (and-let* ((handle (plist-get user :handle)))
+                                  (concat "@" handle))))
+                          participants))
+                   ", "))
+                 (title
+                  (or (chirp-first-nonblank
+                       (and (chirp-object-p group-metadata)
+                            (alist-get 'group_name group-metadata))
+                       participant-title)
+                      (if (eq type 'group)
+                          "Group conversation"
+                        "Direct message"))))
+            (unless id
+              (error "XChat conversation has no identity"))
+            (when foreign-event
+              (error "XChat inbox returned an event for another conversation"))
+            (when (and has-more (null older-cursor))
+              (error "XChat conversation has more events but no history cursor"))
+            (list :id id
+                  :type type
+                  :title title
+                  :participants participants
+                  :events events
+                  :latest-event latest
+                  :preview (and latest (chirp-xchat-event-label latest))
+                  :updated-at-msec
+                  (and latest (plist-get latest :created-at-msec))
+                  :muted-p (and .is_muted t)
+                  :message-request-p
+                  (and latest (plist-get latest :message-request-p))
+                  :has-more has-more
+                  :older-cursor older-cursor)))))))
 
 (defun chirp-xchat--inbox-cursor (raw-cursor)
   "Normalize documented RAW-CURSOR from an XChat inbox page."
@@ -776,7 +776,7 @@ REQUIRE-DELETION-FLAG-P rejects responses that omit the deletion flag."
                         :require-deletion-flag-p t))
                      items))
               `((pagination . (,@(when cursor `((nextCursor . ,cursor)))
-               (complete . ,(not cursor))))))))))
+                               (complete . ,(not cursor))))))))))
 
 ;;; Recovery
 
@@ -946,10 +946,10 @@ REQUIRE-DELETION-FLAG-P rejects responses that omit the deletion flag."
 (defun chirp-xchat--newer-public-key (left right)
   "Return the newer registered key from LEFT and RIGHT."
   (let ((left-version (map-elt left :version)) (right-version (map-elt right :version))) (if (or (> (length left-version) (length right-version))
-          (and (= (length left-version) (length right-version))
-               (string> left-version right-version)))
-      left
-    right)))
+                                                                                                 (and (= (length left-version) (length right-version))
+                                                                                                      (string> left-version right-version)))
+                                                                                             left
+                                                                                           right)))
 
 (defun chirp-xchat--user-public-keys (wrapper user-id)
   "Return USER-ID's strict public-key records from GraphQL WRAPPER."
@@ -1143,12 +1143,12 @@ PREVIOUS-KEY-VERSION is retained when the page contains no older key version."
           (error "XChat history has more events but no continuation cursor"))
         (cons events
               `((pagination . (,@(when cursor `((nextCursor . ,cursor)))
-               (complete . ,(not has-more))
-               ("hasMore" . ,has-more)))
+                               (complete . ,(not has-more))
+                               ("hasMore" . ,has-more)))
                 (keyEvents . ,key-events)
                 (encodedKeyEvents . ,(mapcar (lambda (event)
-                           (plist-get event :encoded-event))
-                         key-events))
+                                               (plist-get event :encoded-event))
+                                             key-events))
                 (messageRequestState . ,(alist-get 'message_request_state page))))))))
 
 (provide 'chirp-xchat)

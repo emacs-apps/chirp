@@ -64,8 +64,8 @@
 
 (cl-defun chirp-dm-test--event
     (&key sequence message-id sender-id conversation-id text
-          key-version attachment-count message-request-p
-          (detail-field 1) (trusted-p t))
+     key-version attachment-count message-request-p
+     (detail-field 1) (trusted-p t))
   "Return one synthetic Base64 XChat event from keyword fields."
   (let* ((message
           (chirp-dm-test--struct
@@ -135,13 +135,13 @@
   "Return one synthetic XChat user wrapper for ID, NAME, and HANDLE."
   `((rest_id . ,id)
     (result .
-     ((rest_id . ,id)
-      (core . ((name . ,name) (screen_name . ,handle)))
-      (avatar . ((image_url . "https://example.invalid/avatar.jpg")))))))
+            ((rest_id . ,id)
+             (core . ((name . ,name) (screen_name . ,handle)))
+             (avatar . ((image_url . "https://example.invalid/avatar.jpg")))))))
 
 (cl-defun chirp-dm-test--conversation-item
     (&key (id "conversation-1") events (name "Alice")
-          (handle "alice") has-more message-request-p group-p)
+     (handle "alice") has-more message-request-p group-p)
   "Return a synthetic XChat inbox item carrying EVENTS."
   (let ((detail
          (append
@@ -150,7 +150,7 @@
                              "XChatDirectConversationDetail"))
             (conversation_id . ,id)
             (participants_results .
-             (,(chirp-dm-test--user "42" name handle))))
+                                  (,(chirp-dm-test--user "42" name handle))))
           (when group-p
             '((group_metadata . ((group_name . "Test Group"))))))))
     `((conversation_detail . ,detail)
@@ -238,13 +238,13 @@ The embedded SDK configuration remains serialized JSON with native field names."
 (defun chirp-dm-test--inbox-payload (items &optional cursor)
   "Return a synthetic initial inbox payload with ITEMS and CURSOR."
   `((data .
-     ((get_initial_chat_page .
-       ((__typename . "XChatGetInboxPageResponse")
-        (items . ,items)
-        (inboxCursor .
-         ,(or cursor
-              '((__typename . "XChatGetInboxPageEndCursor")
-                (graph_snapshot_id . "snapshot"))))))))))
+          ((get_initial_chat_page .
+                                  ((__typename . "XChatGetInboxPageResponse")
+                                   (items . ,items)
+                                   (inboxCursor .
+                                                ,(or cursor
+                                                     '((__typename . "XChatGetInboxPageEndCursor")
+                                                       (graph_snapshot_id . "snapshot"))))))))))
 
 (defun chirp-dm-test--normalized-event
     (id sequence text &optional sender-id conversation-id)

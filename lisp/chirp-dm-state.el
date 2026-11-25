@@ -65,11 +65,11 @@ not replaced by a later encrypted snapshot."
 (defun chirp-dm-state--apply-reaction-event (target event)
   "Apply one normalized reaction EVENT to its TARGET message."
   (pcase-let* (((map (:text emoji) :sender-id :content-kind) event)
-              (reactions (map-elt target :reactions))
-         (reaction
-          (cl-find emoji reactions
-                   :key (lambda (item) (plist-get item :emoji))
-                   :test #'equal)))
+               (reactions (map-elt target :reactions))
+               (reaction
+                (cl-find emoji reactions
+                         :key (lambda (item) (plist-get item :emoji))
+                         :test #'equal)))
     (when (and (stringp emoji) (not (string-empty-p emoji))
                (stringp sender-id) (not (string-empty-p sender-id)))
       (unless reaction
@@ -244,7 +244,8 @@ Return its canonical conversation, or nil if metadata has not been loaded."
       ('set-events (apply #'chirp-dm-state--set-events arguments))
       ('merge-snapshot
        (chirp-dm-state--merge-snapshot
-        conversation (nth 1 arguments) :events (nth 2 arguments)))
+        conversation (nth 1 arguments)
+        :events (nth 2 arguments)))
       ('acquire (chirp-dm-state--acquire table conversation))
       ('acquire-preview (chirp-dm-state--acquire-preview table conversation))
       ('live-event
@@ -258,7 +259,10 @@ Return its canonical conversation, or nil if metadata has not been loaded."
       (_ (error "Unsupported canonical DM operation: %S" message)))
     (if (and (eq (nth 1 message) 'history-commit) (null commands))
         (appkit-next-reject 'missing-dm-conversation)
-      (appkit-next :model session :render appkit-render-none :commands commands))))
+      (appkit-next
+       :model session
+       :render appkit-render-none
+       :commands commands))))
 
 (defun chirp-dm-state-request-cancellation (request)
   "Adapt raw backend REQUEST to the owning Effect's cancellation."
@@ -282,7 +286,9 @@ Return its canonical conversation, or nil if metadata has not been loaded."
     (let ((kind (if (eq (plist-get model :type) 'dm-conversation)
                     'chirp-dm-conversation 'chirp-dm-inbox)))
       (list (appkit-subscription-create
-             :topic 'chirp-dm-state :delivery 'lossless :pending-limit 128
+             :topic 'chirp-dm-state
+             :delivery 'lossless
+             :pending-limit 128
              :notify (lambda (payload) (list kind 'canonical-changed payload))
              :resync (lambda () (list kind 'canonical-resync)))))))
 
@@ -295,7 +301,6 @@ Return its canonical conversation, or nil if metadata has not been loaded."
      (list 'chirp-dm-state 'publish
            (list :id (plist-get conversation :id) :seed seed-key
                  :decrypt decrypt-p :promote promote-p)))))
-
 
 (provide 'chirp-dm-state)
 

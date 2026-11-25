@@ -126,7 +126,7 @@
 (ert-deftest chirp-render-poll-voting-availability ()
   "Only open, unvoted, writable polls have actionable answer buttons."
   (dolist (state '(open selected elapsed final no-deadline no-card
-                       pending unknown historical historical-quoted))
+                   pending unknown historical historical-quoted))
     (let* ((tweet (chirp-test--poll-tweet))
            (poll (plist-get tweet :poll))
            (chirp-show-avatars nil))
@@ -1150,7 +1150,7 @@
          (equal
           (get-text-property spacer 'display)
           `(space :align-to
-            (- right (,(string-width "6小时") . width)))))))))
+                  (- right (,(string-width "6小时") . width)))))))))
 
 (ert-deftest chirp-render-insert-tweet-can-hide-avatar-and-keep-author-text ()
   "Hiding avatars should leave the display name and handle visible."
@@ -1265,8 +1265,7 @@
                    (lambda (tweet-id)
                      (setq opened-thread tweet-id))))
           (let ((inhibit-read-only t))
-            (chirp-render--insert-tweet reply
-                                        :reply-parent parent))
+            (chirp-render--insert-tweet reply :reply-parent parent))
           (goto-char (point-min))
           (search-forward "↳ replying to @dingyi above")
           (goto-char (match-beginning 0))
@@ -1395,10 +1394,10 @@
           (dolist (property '(line-prefix wrap-prefix))
             (cl-labels
                 ((prefix-at
-                  (text)
-                  (goto-char (point-min))
-                  (search-forward text)
-                  (or (get-text-property (match-beginning 0) property) "")))
+                   (text)
+                   (goto-char (point-min))
+                   (search-forward text)
+                   (or (get-text-property (match-beginning 0) property) "")))
               (let* ((body-prefix (prefix-at "Commentary"))
                      (quoted-prefix (prefix-at "Quoted body text")))
                 (should (equal (concat body-prefix border)
@@ -1997,9 +1996,9 @@
       (cl-letf (((symbol-function 'chirp-media-thumbnail-image)
                  (lambda (media &optional _crop-size)
                    `(image :type png
-                     :file ,(plist-get media :url)
-                     :appkit-media-nslices
-                     ,(if (equal (plist-get media :url) "short") 2 3))))
+                           :file ,(plist-get media :url)
+                           :appkit-media-nslices
+                           ,(if (equal (plist-get media :url) "short") 2 3))))
                 ((symbol-function 'chirp-media-thumbnail-placeholder-image)
                  (lambda (&rest _args) nil))
                 ((symbol-function 'image-size)
@@ -2375,7 +2374,9 @@
           (let* ((state (list :type 'collection :query '(:kind bookmarks)
                               :items (list tweet) :status '(:phase idle)))
                  (view (chirp-open-projection-view
-                        :id 'nested-quote-test :title "Nested quotes" :state state
+                        :id 'nested-quote-test
+                        :title "Nested quotes"
+                        :state state
                         :render-function #'chirp-timeline--sync
                         :printer #'chirp-render-print-tweet-row))
                  (full (list :kind 'tweet :id "456" :text "Middle detail"
@@ -2433,7 +2434,9 @@
             (let* ((state (list :type 'collection :query '(:kind bookmarks)
                                 :items (list tweet) :status '(:phase idle)))
                    (view (chirp-open-projection-view
-                          :id 'cached-quote-test :title "Cached quotes" :state state
+                          :id 'cached-quote-test
+                          :title "Cached quotes"
+                          :state state
                           :render-function #'chirp-timeline--sync
                           :printer #'chirp-render-print-tweet-row)))
               (setq buffer (appkit-surface-buffer view))

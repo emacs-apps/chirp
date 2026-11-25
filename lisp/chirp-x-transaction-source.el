@@ -94,7 +94,8 @@ cancellation function while fetching, or nil when already settled."
                  (condition-case nil
                      (setq process
                            (plz 'get url
-                             :headers headers :as 'string
+                             :headers headers
+                             :as 'string
                              :then (lambda (body)
                                      (when active (funcall receive body)))
                              :else (lambda (failure)
@@ -108,7 +109,7 @@ cancellation function while fetching, or nil when already settled."
                                   stage))))))
              (script (bootstrap body)
                (when-let* ((material (parse #'chirp-x-transaction-material
-                                           bootstrap body)))
+                                            bootstrap body)))
                  (setq chirp-x-transaction-source--cache
                        (list cookie-hash
                              (+ (float-time) chirp-x-transaction-source--cache-lifetime)

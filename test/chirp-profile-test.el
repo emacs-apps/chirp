@@ -45,7 +45,7 @@
         (chirp-backend-read-cache-ttl 15)
         (post-requests 0)
         (tweets (list '(:kind tweet :id "1" :text "Retained post"
-                       :author-handle "alice")))
+                        :author-handle "alice")))
         server-following buffer callback errback path)
     (cl-labels
         ((raw-user ()
@@ -156,8 +156,11 @@
                     (appkit-surface-stop surface)
                     (let ((replacement
                            (appkit-open-generated-surface
-                            type :app (chirp-app) :identity '(profile "alice")
-                            :input input :buffer buffer)))
+                            type
+                            :app (chirp-app)
+                            :identity '(profile "alice")
+                            :input input
+                            :buffer buffer)))
                       (funcall callback '((following . t)))
                       (drain)
                       (should-not
@@ -411,12 +414,12 @@
             (setq buffer (chirp-profile-open "alice" mode))
             (funcall user-callback
                      '(:kind user :handle "alice" :name "Alice" :bio ""
-			     :posts 12 :following 3 :followers 4)
+		       :posts 12 :following 3 :followers 4)
                      nil)
             (funcall whoami-callback '(:kind user :handle "alice") nil)
             (funcall initial-callback
                      (list '(:kind tweet :id "1" :text "first reply"
-				   :author-handle "alice"))
+			     :author-handle "alice"))
                      '((pagination . ((nextCursor . "cursor-prev")))))
             (with-current-buffer buffer
               (let ((loop (appkit-surface-loop (appkit-current-surface))))
@@ -425,7 +428,7 @@
               (chirp-profile-load-more)
               (funcall older-callback
                        (list '(:kind tweet :id "2" :text "second reply"
-				     :author-handle "alice"))
+			       :author-handle "alice"))
                        '((pagination . ((nextCursor . "cursor-next")))))
               (let ((loop (appkit-surface-loop (appkit-current-surface))))
 		(while (> (appkit-loop-pending-count loop) 0)

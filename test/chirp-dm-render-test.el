@@ -43,7 +43,7 @@
        (equal
         (get-text-property (1- (match-beginning 0)) 'display)
         `(space :align-to
-          (- right (,(string-width "6小时") . width))))))))
+                (- right (,(string-width "6小时") . width))))))))
 
 (ert-deftest chirp-dm-system-events-use-appkit-divider-rows ()
   "Non-message events should use Appkit's shared full-width divider."
@@ -287,7 +287,7 @@
        (state
         '(:participants
           ((:id "42" :name "Alice" :avatar-url
-                "https://example.invalid/alice.jpg"))))
+            "https://example.invalid/alice.jpg"))))
        (row
         (car (chirp-dm-render-project-events nil state (list event))))
        seen)
@@ -359,7 +359,9 @@
                   (lambda
                     (_context input callback _errback)
                     (setq resource (appkit-media-image-acquisition-resource input) success callback)
-                    (appkit-cancellation-create :kind 'transport :cancel #'ignore)))
+                    (appkit-cancellation-create
+                     :kind 'transport
+                     :cancel #'ignore)))
                  ((symbol-function 'chirp-dm-render-print-event-row)
                   (lambda (row)
                     (push
@@ -428,7 +430,9 @@
                   (lambda
                     (_context input callback _errback)
                     (setq resource (appkit-media-image-acquisition-resource input) success callback)
-                    (appkit-cancellation-create :kind 'transport :cancel #'ignore)))
+                    (appkit-cancellation-create
+                     :kind 'transport
+                     :cancel #'ignore)))
                  ((symbol-function 'chirp-dm-render-print-event-row)
                   (lambda (row)
                     (push
@@ -477,7 +481,7 @@
                   (plist-get event :attachments)
                   `
                   ((:kind gif :media-hash "media_hash" :name
-                          "giphy.gif" :resource-key ,resource-key))
+                    "giphy.gif" :resource-key ,resource-key))
                   (plist-get event :attachment-count) 1)
             (setq conversation
                   (chirp-dm-test--normalized-conversation event))
@@ -543,7 +547,7 @@
                   (plist-get event :attachments)
                   `
                   ((:kind file :media-hash "media_hash" :name
-                          "file.txt" :resource-key ,resource-key))
+                    "file.txt" :resource-key ,resource-key))
                   (plist-get event :attachment-count) 1)
             (cl-letf
                 (((symbol-function 'chirp-media--prefetch-enabled-p)
@@ -554,7 +558,7 @@
                  ((symbol-function 'chirp-backend-dm-media)
                   (lambda
                     (_conversation-id _media-hash _callback &rest
-                                      options)
+                     options)
                     (setq requests (1+ (or requests 0)) errback
                           (plist-get options :errback))
                     :request)))

@@ -159,20 +159,20 @@
 (defun chirp-dm-inbox--conversation-entry (view conversation)
   "Adapt normalized CONVERSATION to an Appkit directory entry for VIEW."
   (map-let (:id :type :muted-p :message-request-p) conversation
-  (appkit-directory-entry-create
-   :key (list 'dm-conversation id)
-   :role 'item
-   :section-key '(dm-inbox recent)
-   :label (chirp-dm-inbox--conversation-title view conversation)
-   :primary-action 'item
-   :item-p t
-   :payload conversation
-   :stamp (list (chirp-dm-inbox--preview-model view conversation)
-                (chirp-dm-inbox--activity-time conversation)
-                type muted-p message-request-p
-                (chirp-dm-inbox--avatar-key view conversation))
-   :help-echo "Open this conversation"
-   :mouse-face 'highlight)))
+    (appkit-directory-entry-create
+     :key (list 'dm-conversation id)
+     :role 'item
+     :section-key '(dm-inbox recent)
+     :label (chirp-dm-inbox--conversation-title view conversation)
+     :primary-action 'item
+     :item-p t
+     :payload conversation
+     :stamp (list (chirp-dm-inbox--preview-model view conversation)
+                  (chirp-dm-inbox--activity-time conversation)
+                  type muted-p message-request-p
+                  (chirp-dm-inbox--avatar-key view conversation))
+     :help-echo "Open this conversation"
+     :mouse-face 'highlight)))
 
 (defun chirp-dm-inbox--project (view state)
   "Project canonical inbox STATE into recent-session entries for VIEW."
@@ -228,19 +228,19 @@
   (pcase-let* ((activity (chirp-dm-inbox--activity conversation))
                ((map (:latest-event latest) (:preview raw-preview)) activity)
                ((map (:kind event-kind) :sender-id) latest)
-         (sender
-          (and sender-id
-               (chirp-dm-inbox--participant conversation sender-id)))
-         (self-id (chirp-dm-inbox--view-user-id view))
-         (label
-          (when (and latest
-                     (eq event-kind 'message))
-            (cond
-             ((and self-id (equal sender-id self-id)) "You")
-             ((eq (plist-get conversation :type) 'group)
-              (or (chirp-dm-inbox--participant-label sender)
-                  "Unknown sender")))))
-         (preview (chirp-dm-inbox--one-line raw-preview)))
+               (sender
+                (and sender-id
+                     (chirp-dm-inbox--participant conversation sender-id)))
+               (self-id (chirp-dm-inbox--view-user-id view))
+               (label
+                (when (and latest
+                           (eq event-kind 'message))
+                  (cond
+                   ((and self-id (equal sender-id self-id)) "You")
+                   ((eq (plist-get conversation :type) 'group)
+                    (or (chirp-dm-inbox--participant-label sender)
+                        "Unknown sender")))))
+               (preview (chirp-dm-inbox--one-line raw-preview)))
     (appkit-ui-one-line-preview-create
      :label label
      :separator (and label appkit-ui-sender-text-delimiter)
@@ -371,13 +371,17 @@
                                   :test #'equal)))
           (if interest
               (push row-key (appkit-resource-interest-row-keys interest))
-            (push (appkit-resource-interest-create :key key :row-keys (list row-key))
+            (push (appkit-resource-interest-create
+                   :key key
+                   :row-keys (list row-key))
                   interests)))))
     (appkit-render-result-create
      :resource-demands (cl-delete-duplicates demands :key #'appkit-resource-demand-key
                                              :test #'equal)
      :resource-interest-update
-     (appkit-resource-interest-update-create :mode 'replace :entries interests))))
+     (appkit-resource-interest-update-create
+      :mode 'replace
+      :entries interests))))
 
 (defun chirp-dm-inbox--setup (_view)
   "Initialize the inbox's Appkit directory adapters."
@@ -404,12 +408,12 @@
           (push item additions))))
     (append current (nreverse additions))))
 
-
 (defun chirp-dm-inbox--effect (view request)
   "Describe REQUEST as one replaceable inbox Effect for VIEW."
   (appkit-command-start-effect
    (appkit-effect-create
-    :key 'chirp-dm-inbox :lifetime 'request
+    :key 'chirp-dm-inbox
+    :lifetime 'request
     :input (list :app (appkit-surface-app view) :owner view :request request)
     :start
     (lambda (_context input _observe resolve reject)
@@ -419,7 +423,8 @@
           (lambda (conversations envelope) (funcall resolve (list conversations envelope)))
           :cursor (plist-get (plist-get input :request) :cursor)
           :max-results chirp-dm-inbox-page-size
-          :errback reject :owner (plist-get input :owner)))))
+          :errback reject
+          :owner (plist-get input :owner)))))
     :cancellation-requirement 'transport
     :success (lambda (input value)
                (list 'chirp-dm-inbox 'result (plist-get input :request) value nil))
@@ -434,7 +439,8 @@
                             (car result))))
     (cons
      (appkit-command-post-message
-      :target (appkit-transition-context-reply-route context) :delivery 'report
+      :target (appkit-transition-context-reply-route context)
+      :delivery 'report
       :message (list 'chirp-dm-inbox 'committed input
                      (mapcar (lambda (item) (plist-get item :id)) canonical)
                      (chirp-backend-envelope-next-cursor (cadr result))))
@@ -479,7 +485,8 @@
                  (list (appkit-command-post-message
                         :target (appkit-transition-context-parent-address context)
                         :message (list 'chirp-dm-state 'inbox-commit (list input result))
-                        :delivery 'report :reply-correlation 'chirp-dm-inbox))))))
+                        :delivery 'report
+                        :reply-correlation 'chirp-dm-inbox))))))
       ('committed
        (let ((input (nth 2 message)))
          (let ((canonical (delq nil (mapcar (lambda (id) (gethash id table)) (nth 3 message))))
@@ -500,14 +507,18 @@
       (_ (error "Unsupported inbox message: %S" message)))
     (when (and (memq kind '(result committed failed)) (not (plist-get model :loading-p)))
       (push (appkit-command-cancel-effect 'chirp-dm-inbox) commands))
-    (appkit-next :model model
-                 :render (appkit-projection-change-create
-                          :full-p t :frame-p t :position 'preserve)
-                 :commands commands)))
+    (appkit-next
+     :model model
+     :render (appkit-projection-change-create
+              :full-p t
+              :frame-p t
+              :position 'preserve)
+     :commands commands)))
 
 (defun chirp-dm-inbox--request (view phase)
   "Ask VIEW's update to replace its inbox Effect with PHASE."
   (appkit-surface-send view (list 'chirp-dm-inbox 'start phase)))
+
 (defun chirp-dm-inbox-refresh-live-view (view)
   "Start a fallback live refresh for inbox VIEW when it is idle.\n\nReturn non-nil when the refresh was accepted."
   (when

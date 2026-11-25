@@ -71,7 +71,7 @@
   (let (variables result)
     (cl-letf (((symbol-function 'chirp-x-graphql-request)
                (lambda (_operation requested-variables callback
-                                   &rest _options)
+                        &rest _options)
                  (setq variables requested-variables)
                  (funcall callback (chirp-dm-test--public-key-payload)))))
       (chirp-backend-dm-signing-keys
@@ -86,7 +86,7 @@
   (let (conversation media-hash owner ciphertext)
     (cl-letf (((symbol-function 'chirp-x-chat-media-request)
                (lambda (request-conversation request-hash callback
-                                             &rest options)
+                        &rest options)
                  (setq conversation request-conversation
                        media-hash request-hash
                        owner (plist-get options :owner))
@@ -105,7 +105,7 @@
   (let (operation variables result)
     (cl-letf (((symbol-function 'chirp-x-graphql-request)
                (lambda (requested-operation requested-variables callback
-                                            &rest _options)
+                        &rest _options)
                  (setq operation requested-operation
                        variables requested-variables)
                  (funcall callback (chirp-dm-test--public-key-payload)))))
@@ -137,7 +137,7 @@
          operation variables request-owner conversations envelope)
     (cl-letf (((symbol-function 'chirp-x-graphql-request)
                (lambda (request-operation request-variables callback
-                                          &rest options)
+                        &rest options)
                  (setq operation request-operation
                        variables request-variables
                        request-owner (plist-get options :owner))
@@ -240,7 +240,7 @@
   (let (operation variables completed envelope failure)
     (cl-letf (((symbol-function 'chirp-x-graphql-request)
                (lambda (request-operation request-variables callback
-                                          &rest _options)
+                        &rest _options)
                  (setq operation request-operation
                        variables request-variables)
                  (funcall callback (chirp-dm-test--inbox-payload nil)))))
@@ -326,8 +326,7 @@
                  (funcall
                   callback
                   (chirp-dm-test--inbox-payload
-                   (list (chirp-dm-test--conversation-item
-                          :events '("not-base64!"))))))))
+                   (list (chirp-dm-test--conversation-item :events '("not-base64!"))))))))
       (chirp-backend-dm-inbox
        (lambda (&rest _ignored) (setq success t))
        :errback (lambda (message) (setq failure message))))
@@ -354,8 +353,7 @@
   "Inbox adaptation should reject excessive events before Thrift decoding."
   (let ((payload
          (chirp-dm-test--inbox-payload
-          (list (chirp-dm-test--conversation-item
-                 :events (make-list 1001 "AA==")))))
+          (list (chirp-dm-test--conversation-item :events (make-list 1001 "AA==")))))
         success failure)
     (cl-letf (((symbol-function 'chirp-x-graphql-request)
                (lambda (_operation _variables callback &rest _options)
@@ -432,12 +430,12 @@
            :text "older"))
          (payload
           `((data . ((get_conversation_page . ((encoded_message_events . (,older))
-           (has_more . nil)
-           (message_request_state . "NONE")))))))
+                                               (has_more . nil)
+                                               (message_request_state . "NONE")))))))
          operation variables owner events envelope)
     (cl-letf (((symbol-function 'chirp-x-graphql-request)
                (lambda (request-operation request-variables callback
-                                          &rest options)
+                        &rest options)
                  (setq operation request-operation
                        variables request-variables
                        owner (plist-get options :owner))
@@ -484,8 +482,8 @@
            :detail-field 3))
          (payload
           `((data . ((get_conversation_page . ((encoded_message_events . (,message))
-           (missing_conversation_key_change_events . (,key-event))
-           (has_more . nil)))))))
+                                               (missing_conversation_key_change_events . (,key-event))
+                                               (has_more . nil)))))))
          events envelope failure)
     (cl-letf (((symbol-function 'chirp-x-graphql-request)
                (lambda (_operation _variables callback &rest _options)
@@ -516,8 +514,8 @@
            :text "not a key"))
          (payload
           `((data . ((get_conversation_page . ((encoded_message_events . nil)
-           (missing_conversation_key_change_events . (,message))
-           (has_more . nil)))))))
+                                               (missing_conversation_key_change_events . (,message))
+                                               (has_more . nil)))))))
          success failure)
     (cl-letf (((symbol-function 'chirp-x-graphql-request)
                (lambda (_operation _variables callback &rest _options)
@@ -533,7 +531,7 @@
   "A history page claiming more data should provide an older event cursor."
   (let ((payload
          '((data . ((get_conversation_page . ((encoded_message_events . nil)
-          (has_more . t)))))))
+                                              (has_more . t)))))))
         success failure)
     (cl-letf (((symbol-function 'chirp-x-graphql-request)
                (lambda (_operation _variables callback &rest _options)
@@ -590,7 +588,7 @@
                        (funcall
                         callback
                         `((data . ((xchat_send_create_message_event . ((__typename . "XChatSendMessageCreateEventResponse")
-                         (encoded_message_event . ,encoded)))))))
+                                                                       (encoded_message_event . ,encoded)))))))
                        nil)))
             (chirp-backend-dm-send-text
              "42-99" "hello"
@@ -657,7 +655,7 @@
                     (funcall
                      callback
                      `((data . ((xchat_send_create_message_event . ((__typename . "XChatSendMessageCreateEventResponse")
-                      (encoded_message_event . ,encoded))))))))
+                                                                    (encoded_message_event . ,encoded))))))))
                   'request)))
             (chirp-backend-dm-send-reply
              "42-99" "reply" "dGFyZ2V0" '("a2V5")
@@ -728,7 +726,7 @@
                     (funcall
                      callback
                      `((data . ((xchat_send_create_message_event . ((__typename . "XChatSendMessageCreateEventResponse")
-                      (encoded_message_event . ,encoded))))))))
+                                                                    (encoded_message_event . ,encoded))))))))
                   'send-request)))
             (chirp-backend-dm-send-attachments
              "42-99" ""
@@ -848,7 +846,7 @@
                       (request
                        'initialize
                        '((data . ((xchat_initialize_media_upload . ((media_hash_key . "media_hash")
-                        (resume_id . "123"))))))
+                                                                    (resume_id . "123"))))))
                        callback options))
                      ((eq operation chirp-x--chat-media-finalize-operation)
                       (request
@@ -859,12 +857,12 @@
                       (request
                        'send
                        `((data . ((xchat_send_create_message_event . ((__typename . "XChatSendMessageCreateEventResponse")
-                        (encoded_message_event . ,(chirp-dm-test--event
-                          :sequence "30"
-                          :message-id (cdr (assoc "message_id" variables))
-                          :sender-id "42" :conversation-id "42:99"
-                          :text "" :key-version "1"
-                          :attachment-count 2)))))))
+                                                                      (encoded_message_event . ,(chirp-dm-test--event
+                                                                                                 :sequence "30"
+                                                                                                 :message-id (cdr (assoc "message_id" variables))
+                                                                                                 :sender-id "42" :conversation-id "42:99"
+                                                                                                 :text "" :key-version "1"
+                                                                                                 :attachment-count 2)))))))
                        callback options)))))
                  ((symbol-function 'chirp-x--request)
                   (lambda (_url _method callback &rest options)
@@ -895,7 +893,7 @@
               (if (eq pause 'upload)
                   (progn
                     (should-not (string-prefix-p "X write outcome is unknown"
-                                                (car failures)))
+                                                 (car failures)))
                     (should-not (cl-find 'send requests
                                          :key (lambda (item)
                                                 (plist-get item :kind)))))
@@ -1008,13 +1006,13 @@
                       (funcall
                        callback
                        '((data . ((xchat_initialize_media_upload . ((__typename . "InitializeMediaUploadResult")
-                        (media_hash_key . "media_hash")
-                        (resume_id . "123"))))))))
+                                                                    (media_hash_key . "media_hash")
+                                                                    (resume_id . "123"))))))))
                      ((eq operation chirp-x--chat-media-finalize-operation)
                       (funcall
                        callback
                        '((data . ((xchat_finalize_media_upload . ((__typename . "FinalizeMediaUploadResponse")
-                        (upload_error)))))))))
+                                                                  (upload_error)))))))))
                     'graphql-request))
                  ((symbol-function 'chirp-x--request)
                   (lambda (url method callback &rest options)
@@ -1145,7 +1143,7 @@
            :key-version "1"))
          (payload
           `((data . ((xchat_send_create_message_event . ((__typename . "XChatSendMessageCreateEventResponse")
-           (encoded_message_event . ,encoded))))))))
+                                                         (encoded_message_event . ,encoded))))))))
     (should-error
      (chirp-xchat-send-result payload "42-99" "43" message-id))
     (should-error
@@ -1216,7 +1214,7 @@
     (cl-letf
         (((symbol-function 'chirp-x-graphql-request)
           (lambda (requested-operation requested-variables callback
-                                       &rest options)
+                   &rest options)
             (setq operation requested-operation
                   variables requested-variables
                   owner (plist-get options :owner))

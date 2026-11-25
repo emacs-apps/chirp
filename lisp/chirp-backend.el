@@ -735,7 +735,7 @@ state.  PROGRESS and OWNER are forwarded to the upload transport."
 
 (cl-defun chirp-backend-compose
     (&key kind text target-id attachments reply-audience callback errback
-          progress owner)
+     progress owner)
   "Publish a KIND draft containing TEXT and ATTACHMENTS through X.
 
 KIND is `post', `reply', or `quote'.  TARGET-ID is required for replies and
@@ -853,14 +853,14 @@ TARGET-ID is the reply or quote tweet.  ITEMS are uploaded compose items."
   (let* ((root (car items))
          (target target-id)
          (request
-           `(("status" . ,(plist-get root :text))
-             ("media_ids" . ,(chirp-backend--unsent-media-ids root))
-             ("exclude_reply_user_ids" . [])
-             ("auto_populate_reply_metadata"
-              . ,(if (eq kind 'reply) t :json-false))
-             ("thread_tweets"
-              . ,(vconcat (mapcar #'chirp-backend--unsent-thread-tweet
-                                  (cdr items)))))))
+          `(("status" . ,(plist-get root :text))
+            ("media_ids" . ,(chirp-backend--unsent-media-ids root))
+            ("exclude_reply_user_ids" . [])
+            ("auto_populate_reply_metadata"
+             . ,(if (eq kind 'reply) t :json-false))
+            ("thread_tweets"
+             . ,(vconcat (mapcar #'chirp-backend--unsent-thread-tweet
+                                 (cdr items)))))))
     (pcase kind
       ('reply
        (push `("in_reply_to_status_id" . ,target) request))
@@ -909,14 +909,14 @@ PROGRESS and OWNER are forwarded to each item upload."
     (id kind target-id items uploaded execute-at)
   "Build the confirmed unsent snapshot from uploaded ITEMS and authoritative ID."
   (let* ((request
-           `((status . ,(plist-get (car uploaded) :text))
-             (media_ids . ,(chirp-backend--unsent-media-ids (car uploaded)))
-             (thread_tweets .
-                            ,(mapcar
-                              (lambda (item)
-                                `((status . ,(plist-get item :text))
-                                  (media_ids . ,(chirp-backend--unsent-media-ids item))))
-                              (cdr uploaded))))))
+          `((status . ,(plist-get (car uploaded) :text))
+            (media_ids . ,(chirp-backend--unsent-media-ids (car uploaded)))
+            (thread_tweets .
+                           ,(mapcar
+                             (lambda (item)
+                               `((status . ,(plist-get item :text))
+                                 (media_ids . ,(chirp-backend--unsent-media-ids item))))
+                             (cdr uploaded))))))
     (pcase kind
       ('reply (push `(in_reply_to_status_id . ,target-id) request))
       ('quote (push `(attachment_url . ,(format "https://x.com/i/status/%s"
@@ -940,7 +940,7 @@ PROGRESS and OWNER are forwarded to each item upload."
 
 (cl-defun chirp-backend--submit-unsent
     (kind target-id items existing-id execute-at callback errback
-          &key progress owner)
+     &key progress owner)
   "Upload ITEMS and create or edit one X unsent post.
 
 KIND and TARGET-ID describe the root item.  EXISTING-ID selects edit
@@ -1024,7 +1024,7 @@ Save mutations are never retried automatically."
 
 (cl-defun chirp-backend-schedule
     (&key kind target-id items scheduled-id execute-at callback errback
-          progress owner)
+     progress owner)
   "Schedule ITEMS for publication at EXECUTE-AT.
 
 EXECUTE-AT is a Unix timestamp in seconds.  SCHEDULED-ID selects
@@ -1647,7 +1647,7 @@ older target.  CALLBACK, ERRBACK, and OWNER follow
 
 (cl-defun chirp-backend-dm-send-attachments
     (conversation-id text attachments callback &key target-event
-                     key-events errback owner progress)
+     key-events errback owner progress)
   "Encrypt, upload, and send typed ATTACHMENTS with TEXT to CONVERSATION-ID.
 
 Each attachment supplies `:path' and `:attachment-kind'.  TARGET-EVENT and
@@ -1691,18 +1691,18 @@ canceling a dispatched write cannot establish whether X accepted it."
                (setq child-token token child nil)
                (condition-case err
                    (let ((request
-                           (funcall
-                            start
-                            (lambda (value &optional envelope)
-                              (when (and (not settled-p)
-                                         (eq token child-token))
-                                (setq child-token nil child nil)
-                                (funcall success value envelope)))
-                            (lambda (message)
-                              (when (and (not settled-p)
-                                         (eq token child-token))
-                                (setq child-token nil child nil)
-                                (fail message))))))
+                          (funcall
+                           start
+                           (lambda (value &optional envelope)
+                             (when (and (not settled-p)
+                                        (eq token child-token))
+                               (setq child-token nil child nil)
+                               (funcall success value envelope)))
+                           (lambda (message)
+                             (when (and (not settled-p)
+                                        (eq token child-token))
+                               (setq child-token nil child nil)
+                               (fail message))))))
                      ;; A synchronous callback may already have advanced to
                      ;; another child, or canceled the entire operation.
                      (if (and (not settled-p) (eq token child-token))
@@ -1962,7 +1962,7 @@ ERRBACK handles failures and OWNER owns the transport lifecycle."
 
 (cl-defun chirp-backend-dm-history
     (conversation-id cursor callback
-                     &key (max-results 200) errback owner)
+     &key (max-results 200) errback owner)
   "Fetch older XChat events for CONVERSATION-ID from CURSOR.
 
 MAX-RESULTS requests a positive event limit, ERRBACK handles failures, and
@@ -2434,7 +2434,7 @@ MAX-RESULTS limits the response; CURSOR continues an earlier page."
 
 (defun chirp-backend--request-list-collection
     (endpoint source user-id callback errback
-              &optional cursor page accumulated)
+     &optional cursor page accumulated)
   "Fetch list collection ENDPOINT tagged SOURCE for USER-ID.
 
 CALLBACK receives all normalized pages.  ERRBACK receives request failures.

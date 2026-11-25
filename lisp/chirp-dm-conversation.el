@@ -181,35 +181,35 @@ Set this to nil to disable automatic pagination.  Manual loading with
   (pcase-let* ((conversation (chirp-dm-conversation--conversation state))
                ((map :events :participants) conversation)
                (recovery-events (map-elt state :recovery-key-events))
-         (epoch (chirp-dm-conversation--native-key-epoch))
-         (encoded
-          (delete-dups
-           (delq nil
-                 (append
-                  (cl-loop
-                   for event in recovery-events
-                   when
-                   (chirp-dm-conversation--pending-key-event-p event epoch)
-                   collect (plist-get event :encoded-event))
-                  (cl-loop
-                   for event in events
-                   when (map-let (:encrypted-p :kind) event
-                          (or encrypted-p
-                            (and
-                             (eq kind 'conversation-key-change)
-                             (chirp-dm-conversation--pending-key-event-p
-                              event epoch))))
-                   collect (plist-get event :encoded-event))))))
-         (user-ids
-          (delete-dups
-           (delq nil
-                 (append
-                  (mapcar (lambda (participant)
-                            (plist-get participant :id))
-                          participants)
-                  (mapcar (lambda (event)
-                            (plist-get event :sender-id))
-                          (append recovery-events events)))))))
+               (epoch (chirp-dm-conversation--native-key-epoch))
+               (encoded
+                (delete-dups
+                 (delq nil
+                       (append
+                        (cl-loop
+                         for event in recovery-events
+                         when
+                         (chirp-dm-conversation--pending-key-event-p event epoch)
+                         collect (plist-get event :encoded-event))
+                        (cl-loop
+                         for event in events
+                         when (map-let (:encrypted-p :kind) event
+                                (or encrypted-p
+                                    (and
+                                     (eq kind 'conversation-key-change)
+                                     (chirp-dm-conversation--pending-key-event-p
+                                      event epoch))))
+                         collect (plist-get event :encoded-event))))))
+               (user-ids
+                (delete-dups
+                 (delq nil
+                       (append
+                        (mapcar (lambda (participant)
+                                  (plist-get participant :id))
+                                participants)
+                        (mapcar (lambda (event)
+                                  (plist-get event :sender-id))
+                                (append recovery-events events)))))))
     (list :events encoded
           :user-ids
           (cl-remove-if-not
@@ -271,47 +271,47 @@ CONVERSATION-ID and MESSAGE-ID identify their owning message."
       (lambda (event)
         (map-let (:sequence-id :message-id :sender-id) event
           (if-let* ((message (or (gethash sequence-id by-id)
-                                (gethash message-id by-id)))
+                                 (gethash message-id by-id)))
                     ((map-let ((:sender-id verified-sender)) message
                        (or (null verified-sender)
                            (equal verified-sender sender-id)))))
-            (pcase-let* ((copy (copy-sequence event))
-                         ((map :content-kind :text :reply-text
-                               :target-message-id :reply-p
-                               :reply-attachment-count :key-version
-                               (:attachments raw-attachments)
-                               (:message-id verified-message-id) :sequence-id)
-                          message)
-                         (message-id (or verified-message-id sequence-id))
-                         (attachments
-                          (chirp-dm-conversation--verified-attachments
-                           raw-attachments conversation-id message-id)))
-              (setf (plist-get copy :kind)
-                    (pcase content-kind
-                      ('mark-read 'mark-read)
-                      ('mark-unread 'mark-unread)
-                      (_ (plist-get copy :kind)))
-                    (plist-get copy :content-kind) content-kind
-                    (plist-get copy :text) text
-                    (plist-get copy :target-message-id)
-                    target-message-id
-                    (plist-get copy :document)
-                    (chirp-dm-conversation--decode-plain-text text)
-                    (plist-get copy :attachments) attachments
-                    (plist-get copy :attachment-count) (length attachments)
-                    (plist-get copy :reply-p)
-                    reply-p
-                    (plist-get copy :reply-text) reply-text
-                    (plist-get copy :reply-document)
-                    (chirp-dm-conversation--decode-plain-text reply-text)
-                    (plist-get copy :reply-attachment-count)
-                    reply-attachment-count
-                    (plist-get copy :key-version)
-                    key-version
-                    (plist-get copy :encrypted-p) nil
-                    (plist-get copy :decrypted-p) t)
-              (cl-incf updated)
-              copy)
+              (pcase-let* ((copy (copy-sequence event))
+                           ((map :content-kind :text :reply-text
+                                 :target-message-id :reply-p
+                                 :reply-attachment-count :key-version
+                                 (:attachments raw-attachments)
+                                 (:message-id verified-message-id) :sequence-id)
+                            message)
+                           (message-id (or verified-message-id sequence-id))
+                           (attachments
+                            (chirp-dm-conversation--verified-attachments
+                             raw-attachments conversation-id message-id)))
+                (setf (plist-get copy :kind)
+                      (pcase content-kind
+                        ('mark-read 'mark-read)
+                        ('mark-unread 'mark-unread)
+                        (_ (plist-get copy :kind)))
+                      (plist-get copy :content-kind) content-kind
+                      (plist-get copy :text) text
+                      (plist-get copy :target-message-id)
+                      target-message-id
+                      (plist-get copy :document)
+                      (chirp-dm-conversation--decode-plain-text text)
+                      (plist-get copy :attachments) attachments
+                      (plist-get copy :attachment-count) (length attachments)
+                      (plist-get copy :reply-p)
+                      reply-p
+                      (plist-get copy :reply-text) reply-text
+                      (plist-get copy :reply-document)
+                      (chirp-dm-conversation--decode-plain-text reply-text)
+                      (plist-get copy :reply-attachment-count)
+                      reply-attachment-count
+                      (plist-get copy :key-version)
+                      key-version
+                      (plist-get copy :encrypted-p) nil
+                      (plist-get copy :decrypted-p) t)
+                (cl-incf updated)
+                copy)
             event)))
       (plist-get conversation :events)))
     updated))
@@ -389,12 +389,12 @@ Unless KEY-HISTORY-LOADED-P, first fetch missing conversation-key history."
                  (active (map-elt state :decrypt-operation))
                  ((map (:events encoded) :user-ids)
                   (chirp-dm-conversation--decrypt-input state))
-           (key-event-p
-            (cl-some
-             (lambda (event)
-               (eq (plist-get event :kind) 'conversation-key-change))
-             (append (plist-get state :recovery-key-events)
-                     (chirp-dm-conversation--events state)))))
+                 (key-event-p
+                  (cl-some
+                   (lambda (event)
+                     (eq (plist-get event :kind) 'conversation-key-change))
+                   (append (plist-get state :recovery-key-events)
+                           (chirp-dm-conversation--events state)))))
       (cond
        ((and active
              (chirp-dm-conversation--decrypt-current-p view state active)) nil)
@@ -517,23 +517,21 @@ Unless KEY-HISTORY-LOADED-P, first fetch missing conversation-key history."
   (if-let* ((target (chirp-dm-conversation--reply-target state)))
       (pcase-let* ((conversation (chirp-dm-conversation--conversation state))
                    ((map :document :attachment-count) target)
-             (preview
-              (chirp-dm-conversation--one-line
-               (if document (appkit-markup-plain-text document) ""))))
+                   (preview
+                    (chirp-dm-conversation--one-line
+                     (if document (appkit-markup-plain-text document) ""))))
         (appkit-chatbuf-aux-render
          :title
          (format "Reply to %s"
                  (chirp-dm-conversation--event-sender-label
                   conversation target))
          :preview
-         (appkit-ui-one-line-preview-create
-          :text
-          (cond
-           ((not (string-empty-p preview))
-            (truncate-string-to-width preview 80 nil nil "…"))
-           ((> (or attachment-count 0) 0)
-            "[Attachment message]")
-           (t "[Message preview unavailable]")))
+         (appkit-ui-one-line-preview-create :text (cond
+                                                   ((not (string-empty-p preview))
+                                                    (truncate-string-to-width preview 80 nil nil "…"))
+                                                   ((> (or attachment-count 0) 0)
+                                                    "[Attachment message]")
+                                                   (t "[Message preview unavailable]")))
          :cancel-action #'chirp-dm-cancel-reply
          :cancel-help "Cancel reply (C-c C-k)"
          :width (max 20 (min 80 (window-width)))))
@@ -543,22 +541,22 @@ Unless KEY-HISTORY-LOADED-P, first fetch missing conversation-key history."
   "Return bounded raw key events from STATE needed to validate TARGET."
   (pcase-let* (((map :conversation-key-version :key-version) target)
                (version (or conversation-key-version key-version))
-         (events
-          (append (plist-get state :recovery-key-events)
-                  (cl-remove-if-not
-                   (lambda (event)
-                     (eq (plist-get event :kind)
-                         'conversation-key-change))
-                   (chirp-dm-conversation--events state))))
-         (ordered
-          (append
-           (cl-remove-if-not
-            (lambda (event)
-              (and version
-                   (equal (plist-get event :conversation-key-version)
-                          version)))
-            events)
-           events)))
+               (events
+                (append (plist-get state :recovery-key-events)
+                        (cl-remove-if-not
+                         (lambda (event)
+                           (eq (plist-get event :kind)
+                               'conversation-key-change))
+                         (chirp-dm-conversation--events state))))
+               (ordered
+                (append
+                 (cl-remove-if-not
+                  (lambda (event)
+                    (and version
+                         (equal (plist-get event :conversation-key-version)
+                                version)))
+                  events)
+                 events)))
     (seq-take
      (delete-dups
       (delq nil
@@ -633,26 +631,28 @@ Unless KEY-HISTORY-LOADED-P, first fetch missing conversation-key history."
         (map-let (:kind (:id event-id)) event
           (when (eq kind 'message)
             (pcase-let* ((participant
-                         (chirp-dm-render--event-participant view conversation event))
-                        ((map :id :avatar-url) participant)
-                        (avatar (chirp-media-xchat-avatar-demand view id avatar-url))
-                 (row-demands (append (and avatar (list avatar))
-                                      (chirp-dm-render--event-media-demands view event))))
-            (dolist (demand row-demands)
-              (push demand demands)
-              (let* ((key (appkit-resource-demand-key demand))
-                     (interest (cl-find key interests
-                                        :key #'appkit-resource-interest-key :test #'equal)))
-                (if interest
-                    (push event-id (appkit-resource-interest-row-keys interest))
-                  (push (appkit-resource-interest-create
-                         :key key
-                         :row-keys (list event-id)) interests))))))))
+                          (chirp-dm-render--event-participant view conversation event))
+                         ((map :id :avatar-url) participant)
+                         (avatar (chirp-media-xchat-avatar-demand view id avatar-url))
+                         (row-demands (append (and avatar (list avatar))
+                                              (chirp-dm-render--event-media-demands view event))))
+              (dolist (demand row-demands)
+                (push demand demands)
+                (let* ((key (appkit-resource-demand-key demand))
+                       (interest (cl-find key interests
+                                          :key #'appkit-resource-interest-key :test #'equal)))
+                  (if interest
+                      (push event-id (appkit-resource-interest-row-keys interest))
+                    (push (appkit-resource-interest-create
+                           :key key
+                           :row-keys (list event-id)) interests))))))))
       (appkit-render-result-create
        :resource-demands (cl-delete-duplicates demands :key #'appkit-resource-demand-key
                                                :test #'equal)
        :resource-interest-update
-       (appkit-resource-interest-update-create :mode 'replace :entries interests)))))
+       (appkit-resource-interest-update-create
+        :mode 'replace
+        :entries interests)))))
 
 (defun chirp-dm-conversation--establish-window (state)
   "Establish Appkit's exact history window from conversation STATE."
@@ -700,7 +700,8 @@ Unless KEY-HISTORY-LOADED-P, first fetch missing conversation-key history."
                   (funcall resolve nil))
               (error (funcall reject (error-message-string err))))))))
     (appkit-cancellation-create
-     :kind 'logical :cancel (lambda () (cancel-timer timer)))))
+     :kind 'logical
+     :cancel (lambda () (cancel-timer timer)))))
 
 (defun chirp-dm-conversation--decrypt-command (view model key-history-loaded-p)
   "Schedule verification of MODEL after its current transition commits."
@@ -738,7 +739,9 @@ Unless KEY-HISTORY-LOADED-P, first fetch missing conversation-key history."
      ((memq kind '(history-start history-result history-committed history-failed))
       (chirp-dm-conversation--history-update context model message))
      ((eq kind 'noop)
-      (appkit-next :model model :render appkit-render-none))
+      (appkit-next
+       :model model
+       :render appkit-render-none))
      ((not (and (chirp-dm-conversation--current-p view model)
                 (if (eq kind 'canonical-changed)
                     (eq captured (plist-get model :conversation))
@@ -802,17 +805,19 @@ Unless KEY-HISTORY-LOADED-P, first fetch missing conversation-key history."
       (appkit-next
        :model model
        :render (appkit-projection-change-create
-                :full-p t :frame-p t :position 'preserve)
+                :full-p t
+                :frame-p t
+                :position 'preserve)
        :commands commands)))))
 
 ;;;; Requests
-
 
 (defun chirp-dm-conversation--history-effect (view request)
   "Describe one REQUEST page under VIEW's keyed history Effect."
   (appkit-command-start-effect
    (appkit-effect-create
-    :key appkit-chat-history-effect-key :lifetime 'request
+    :key appkit-chat-history-effect-key
+    :lifetime 'request
     :input (list :app (appkit-surface-app view) :owner view :request request)
     :start
     (lambda (_context input _observe resolve reject)
@@ -823,11 +828,14 @@ Unless KEY-HISTORY-LOADED-P, first fetch missing conversation-key history."
              (transport
               (if (eq (plist-get request :phase) 'refresh)
                   (chirp-backend-dm-conversation-data
-                   (plist-get request :id) accept :errback reject :owner owner)
+                   (plist-get request :id) accept
+                   :errback reject
+                   :owner owner)
                 (chirp-backend-dm-history
                  (plist-get request :id) (plist-get request :cursor) accept
                  :max-results chirp-dm-history-page-size
-                 :errback reject :owner owner))))
+                 :errback reject
+                 :owner owner))))
         (chirp-dm-state-request-cancellation transport)))
     :cancellation-requirement 'transport
     :success (lambda (input result)
@@ -932,10 +940,13 @@ Unless KEY-HISTORY-LOADED-P, first fetch missing conversation-key history."
     (when (and decrypt-after-error
                (chirp-dm-conversation--decryption-needed-p model))
       (push (chirp-dm-conversation--decrypt-command view model nil) commands))
-    (appkit-next :model model
-                 :render (appkit-projection-change-create
-                          :full-p t :frame-p t :position 'preserve)
-                 :commands commands)))
+    (appkit-next
+     :model model
+     :render (appkit-projection-change-create
+              :full-p t
+              :frame-p t
+              :position 'preserve)
+     :commands commands)))
 
 (defun chirp-dm-conversation--commit-history (context app request)
   "Commit validated REQUEST in APP and return publication and reply commands."
@@ -1324,8 +1335,8 @@ With ARG in the composer, insert a newline instead."
 (defun chirp-dm-conversation--event-at-point (state)
   "Return canonical message event at point in conversation STATE."
   (pcase-let* (((map :sequence-id :id)
-               (get-text-property (point) 'chirp-dm-event))
-              (key (appkit-chat-timeline-key-at-point)))
+                (get-text-property (point) 'chirp-dm-event))
+               (key (appkit-chat-timeline-key-at-point)))
     (chirp-dm-conversation--message-by-id state (or sequence-id id key))))
 
 (defun chirp-dm-conversation--target-event-at-point (state action)
@@ -1638,7 +1649,9 @@ With ARG in the composer, insert a newline instead."
 (defun chirp-dm-conversation--surface-ready (surface)
   "Install live chat observers after SURFACE finishes mounting."
   (appkit-surface-post surface
-                       (appkit-projection-change-create :full-p t :frame-p t))
+                       (appkit-projection-change-create
+                        :full-p t
+                        :frame-p t))
   (appkit-chat-timeline-install-history-observer
    surface
    :start-function

@@ -407,9 +407,9 @@ rerender and creates a CPU loop."
              (previewUrl . "https://preview.jpg")
              (altText . "A demo video")
              (variants . (((url . "https://high.mp4")
-                 (bitrate . 2176000))
-                ((url . "https://low.mp4")
-                 (bitrate . 832000))))))))
+                           (bitrate . 2176000))
+                          ((url . "https://low.mp4")
+                           (bitrate . 832000))))))))
     (should (equal (plist-get media :preview-url) "https://preview.jpg"))
     (should (equal (plist-get media :alt) "A demo video"))
     (should (equal (mapcar (lambda (variant) (plist-get variant :url))
@@ -424,7 +424,7 @@ rerender and creates a CPU loop."
 (defun chirp-test--card-object (name bindings)
   "Return a tweet card object named NAME with BINDINGS."
   `((legacy . ((name . ,name)
-                 (binding_values . ,bindings)))))
+               (binding_values . ,bindings)))))
 
 (ert-deftest chirp-tweet-from-x-reads-summary-link-card ()
   "Website cards should come from X binding_values, not a later HTML fetch."
@@ -461,10 +461,10 @@ rerender and creates a CPU loop."
           (list (cons 'id "1")
                 (cons 'text "poll")
                 (cons 'card (chirp-test--card-object
-                 "poll2choice_text_only"
-                 (list (chirp-test--card-binding
-                        "title"
-                        '((string_value . "A or B"))))))))))
+                             "poll2choice_text_only"
+                             (list (chirp-test--card-binding
+                                    "title"
+                                    '((string_value . "A or B"))))))))))
     (should-not (plist-get tweet :link-card))))
 
 (ert-deftest chirp-media-prefetch-tweet-prefetches-x-link-card-image ()
@@ -504,7 +504,7 @@ rerender and creates a CPU loop."
            `((rest_id . "1")
              (legacy . ((full_text . "video")))
              (card . ((legacy . ((binding_values . (((key . "unified_card")
-               (value . ((string_value . ,card)))))))))))))
+                                                     (value . ((string_value . ,card)))))))))))))
          (media (car (plist-get tweet :media))))
     (should (equal (plist-get media :type) "video"))
     (should (equal (chirp-media-playback-url media)
@@ -835,7 +835,9 @@ rerender and creates a CPU loop."
         (cl-letf (((symbol-function 'chirp-media-view--acquire-start)
                    (lambda (_context _input _observe success _reject)
                      (setq resolve success)
-                     (appkit-cancellation-create :kind 'transport :cancel (lambda () (setq canceled t)))))
+                     (appkit-cancellation-create
+                      :kind 'transport
+                      :cancel (lambda () (setq canceled t)))))
                   ((symbol-function 'video-open)
                    (lambda (&rest _) (setq opened t) (ert-fail "Late acquisition opened a viewer"))))
           (with-current-buffer buffer

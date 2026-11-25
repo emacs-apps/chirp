@@ -27,11 +27,11 @@ The target language is shared through `appkit-translate-target-language'."
 (defun chirp-translate--x-start (source language resolve reject)
   "Translate SOURCE through X into LANGUAGE, calling RESOLVE or REJECT."
   (let ((request
-          (chirp-backend-translate
-           (map-nested-elt source '(:data :tweet-id)) language
-           (lambda (data _envelope)
-             (funcall resolve (map-elt data 'translation)))
-           reject)))
+         (chirp-backend-translate
+          (map-nested-elt source '(:data :tweet-id)) language
+          (lambda (data _envelope)
+            (funcall resolve (map-elt data 'translation)))
+          reject)))
     ;; X returns its URL retrieval buffer, not an AppKit handle.  The public
     ;; cancellation API stops that retrieval; nil permits logical revocation.
     (when (bufferp request)
@@ -72,6 +72,7 @@ The X ID is the actual revision, not the initial edit-history or repost ID."
               :frame-p t
               :position 'preserve
               :resources resources))))))))
+
 (defun chirp-translate-enable (&optional surface)
   "Enable tweet translation for Chirp SURFACE."
   (let ((surf (or surface (appkit-current-surface))))

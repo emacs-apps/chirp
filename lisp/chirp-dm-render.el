@@ -123,8 +123,8 @@
   "Insert verified REPLY preview chrome."
   (pcase-let* (((map :document :attachment-count) reply)
                (text
-          (chirp-dm-render--one-line
-           (if document (appkit-markup-plain-text document) ""))))
+                (chirp-dm-render--one-line
+                 (if document (appkit-markup-plain-text document) ""))))
     (insert
      (propertize
       (cond
@@ -142,10 +142,10 @@
           (truncate-string-to-width
            (chirp-dm-render--one-line name) 80 nil nil "…"))
         (pcase kind
-        ('post "Attached post")
-        ('url "Link")
-        ('unified-card "Attached card")
-        ('money "Payment attachment")
+          ('post "Attached post")
+          ('url "Link")
+          ('unified-card "Attached card")
+          ('money "Payment attachment")
           (_ "Attachment")))))
 
 (defun chirp-dm-render--safe-attachment-url-p (value)
@@ -421,6 +421,7 @@
     (let ((count (or count 0)))
       (format " %s%s " emoji
               (if (> count 1) (format " %d" count) "")))))
+
 (defun chirp-dm-render--insert-reactions (context prefix-state)
   "Insert CONTEXT reaction chips beneath a message using PREFIX-STATE."
   (appkit-chat-ins-insert-reaction-line
@@ -436,19 +437,19 @@
   "Return shared two-line avatar prefixes for CONTEXT rendered in VIEW."
   (pcase-let* (((map (:avatar-key resource-key) :sender-id) context)
                (pixel-size (appkit-chat-avatar-two-line-pixel-size))
-         (image
-          (and resource-key
-               (chirp-media-avatar-resource-image
-                view resource-key pixel-size)))
-         (prefixes
-          (appkit-chat-avatar-prefixes
-           image "@"
-           :pixel-size pixel-size
-           :resize t))
-         (properties
-          (list 'help-echo "Participant avatar"
-                'chirp-dm-avatar-sender-id
-                sender-id)))
+               (image
+                (and resource-key
+                     (chirp-media-avatar-resource-image
+                      view resource-key pixel-size)))
+               (prefixes
+                (appkit-chat-avatar-prefixes
+                 image "@"
+                 :pixel-size pixel-size
+                 :resize t))
+               (properties
+                (list 'help-echo "Participant avatar"
+                      'chirp-dm-avatar-sender-id
+                      sender-id)))
     (dolist (key '(:header :first-body))
       (let ((prefix (copy-sequence (plist-get prefixes key))))
         (when (> (length prefix) 0)
@@ -500,11 +501,11 @@
   "Return generated footer text for conversation STATE."
   (pcase-let* (((map :phase :message) (chirp-dm-render--status state))
                ((map :older-stalled-p :send-error) state)
-         (loading-text
-          (pcase (appkit-chat-history-loading)
-            ('older "loading older messages…")
-            ('refresh "refreshing…")
-            (_ nil))))
+               (loading-text
+                (pcase (appkit-chat-history-loading)
+                  ('older "loading older messages…")
+                  ('refresh "refreshing…")
+                  (_ nil))))
     (concat
      "\n"
      (appkit-chat-history-delimiter-string
@@ -527,12 +528,12 @@
                (context (appkit-chat-timeline-row-context row))
                (start (point))
                (timestamp (chirp-dm-render--format-time created-at-msec))
-         (properties
-          (list 'read-only t
-                'front-sticky '(read-only)
-                'rear-nonsticky '(read-only)
-                'chirp-dm-message-id id
-                'chirp-dm-event event)))
+               (properties
+                (list 'read-only t
+                      'front-sticky '(read-only)
+                      'rear-nonsticky '(read-only)
+                      'chirp-dm-message-id id
+                      'chirp-dm-event event)))
     (if (eq kind 'message)
         (progn
           (chirp-dm-render--insert-message-row event context timestamp)
@@ -577,17 +578,17 @@
   (map-let (:kind :attachments) event
     (when (eq kind 'message)
       (pcase-let* ((participant
-                   (chirp-dm-render--event-participant view state event))
-                  ((map :id :avatar-url) participant)
-                  (avatar-key
-                   (chirp-media-xchat-avatar-resource-key id avatar-url))
-                  (media-keys
-                   (mapcar (lambda (attachment)
-                             (map-let (:kind :resource-key) attachment
-                               (if (eq kind 'post)
-                                   (chirp-dm-render--post-resource-key attachment)
-                                 resource-key)))
-                           attachments)))
+                    (chirp-dm-render--event-participant view state event))
+                   ((map :id :avatar-url) participant)
+                   (avatar-key
+                    (chirp-media-xchat-avatar-resource-key id avatar-url))
+                   (media-keys
+                    (mapcar (lambda (attachment)
+                              (map-let (:kind :resource-key) attachment
+                                (if (eq kind 'post)
+                                    (chirp-dm-render--post-resource-key attachment)
+                                  resource-key)))
+                            attachments)))
         (delete-dups (delq nil (cons avatar-key media-keys)))))))
 
 (defun chirp-dm-render-project-events (view state events)
@@ -601,31 +602,31 @@
                :reply-attachment-count :reactions) event
        (when (eq kind 'message)
          (pcase-let* ((participant
-                      (chirp-dm-render--event-participant view state event))
+                       (chirp-dm-render--event-participant view state event))
                       ((map :id :avatar-url) participant)
                       (self-id (chirp-dm-render--view-user-id view)))
-         (list :sender-label
-               (chirp-dm-render--event-sender-label
-                participant event self-id)
-               :sender-id sender-id
-               :avatar-key
-               (chirp-media-xchat-avatar-resource-key
-                id avatar-url)
-               :reply
-               (when reply-p
-                 (list :document reply-document
-                       :attachment-count reply-attachment-count))
-               :reactions
-               (mapcar
-                (lambda (reaction)
-                  (let ((projected (copy-tree reaction)))
-                    (setf (plist-get projected :selected-p)
-                          (and self-id
-                               (member self-id
-                                       (plist-get reaction :senders))
-                               t))
-                    projected))
-                reactions))))))
+           (list :sender-label
+                 (chirp-dm-render--event-sender-label
+                  participant event self-id)
+                 :sender-id sender-id
+                 :avatar-key
+                 (chirp-media-xchat-avatar-resource-key
+                  id avatar-url)
+                 :reply
+                 (when reply-p
+                   (list :document reply-document
+                         :attachment-count reply-attachment-count))
+                 :reactions
+                 (mapcar
+                  (lambda (reaction)
+                    (let ((projected (copy-tree reaction)))
+                      (setf (plist-get projected :selected-p)
+                            (and self-id
+                                 (member self-id
+                                         (plist-get reaction :senders))
+                                 t))
+                      projected))
+                  reactions))))))
    :dependencies-function
    (lambda (event)
      (chirp-dm-render--event-resource-keys view state event))))

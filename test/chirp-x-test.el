@@ -604,7 +604,8 @@
       (chirp-x-api-request
        'web "1.1/friendships/create.json"
        (lambda (_payload) (setq outcome 'success))
-       :method 'post :form '(("user_id" . "42"))
+       :method 'post
+       :form '(("user_id" . "42"))
        :errback (lambda (_message) (setq outcome 'failure))))
     (should (eq outcome 'failure))
     (should (= requests 1))))
@@ -955,7 +956,7 @@
                  '(:auth-token "auth" :ct0 "csrf" :bearer-token "bearer")))
               ((symbol-function 'chirp-x--retrieve)
                (lambda (_url callback _callback-args _silent
-                             _inhibit-cookies)
+                        _inhibit-cookies)
                  (chirp-x-test--response 200 "{\"data\":{}}" callback))))
       (let ((condition
              (should-error
@@ -1028,7 +1029,7 @@
                    '(:auth-token "auth" :ct0 "csrf" :bearer-token "bearer")))
                 ((symbol-function 'chirp-x--retrieve)
                  (lambda (_url callback _callback-args _silent
-                               _inhibit-cookies)
+                          _inhibit-cookies)
                    (chirp-x-test--response status "{}" callback))))
         (chirp-x-graphql-request
          '(:query-id "query-id" :name "WriteMutation" :method post)
@@ -1075,7 +1076,7 @@
                      :bearer-token "bearer")))
                 ((symbol-function 'chirp-x--retrieve)
                  (lambda (_url callback _callback-args _silent
-                               _inhibit-cookies)
+                          _inhibit-cookies)
                    (chirp-x-test--response
                     status
                     (concat
@@ -1102,7 +1103,7 @@
                  '(:auth-token "auth" :ct0 "csrf" :bearer-token "bearer")))
               ((symbol-function 'chirp-x--retrieve)
                (lambda (_url callback _callback-args _silent
-                             _inhibit-cookies)
+                        _inhibit-cookies)
                  (chirp-x-test--response
                   200 "{\"data\":{},\"errors\":[{\"code\":5001}]}"
                   callback))))
@@ -1125,7 +1126,7 @@
                  '(:auth-token "auth" :ct0 "csrf" :bearer-token "bearer")))
               ((symbol-function 'chirp-x--retrieve)
                (lambda (_url callback _callback-args _silent
-                             _inhibit-cookies)
+                        _inhibit-cookies)
                  (chirp-x-test--response
                   200 (concat "{\"data\":\"" (make-string 64 ?x) "\"}")
                   callback))))
@@ -1298,7 +1299,7 @@
                     (funcall callback
                              '(:error
                                (error http-redirect-limit
-                                      "https://example.invalid/"))))))))
+                                "https://example.invalid/"))))))))
       (chirp-x-graphql-request
        '(:query-id "query-id" :name "HomeTimeline")
        '(("count" . 1))
@@ -1511,10 +1512,10 @@
                        (let* ((request-url
                                (if (url-p url) (url-recreate-url url) url))
                               (request
-                                (list :url request-url
-                                      :method url-request-method
-                                      :data url-request-data
-                                      :headers url-request-extra-headers)))
+                               (list :url request-url
+                                     :method url-request-method
+                                     :data url-request-data
+                                     :headers url-request-extra-headers)))
                          (push request requests)
                          (cond
                           ((string-match-p "command=STATUS" request-url)
@@ -1589,7 +1590,7 @@
                        'timer))
                     ((symbol-function 'chirp-x--retrieve)
                      (lambda (_url callback _callback-args _silent
-                                   _inhibit-cookies)
+                              _inhibit-cookies)
                        (cond
                         ((string-prefix-p "command=INIT" url-request-data)
                          (chirp-x-test--response
@@ -1637,7 +1638,7 @@
                          :bearer-token "bearer")))
                     ((symbol-function 'chirp-x--retrieve)
                      (lambda (_url callback _callback-args _silent
-                                   _inhibit-cookies)
+                              _inhibit-cookies)
                        (setq request-count (1+ request-count))
                        (chirp-x-test--response
                         503 "{\"errors\":[{\"message\":\"Unavailable\"}]}"
@@ -1802,7 +1803,7 @@
                          :bearer-token "bearer")))
                     ((symbol-function 'chirp-x--retrieve)
                      (lambda (_url callback _callback-args _silent
-                                   _inhibit-cookies)
+                              _inhibit-cookies)
                        (when (and (stringp url-request-data)
                                   (string-prefix-p "command=INIT"
                                                    url-request-data))

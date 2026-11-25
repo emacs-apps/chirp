@@ -52,7 +52,9 @@ Either `draft' or `scheduled'.")
 
 (cl-defstruct (chirp-unsent--source
                (:constructor chirp-unsent--make-source))
-  buffer collection kind)
+  buffer
+  collection
+  kind)
 
 (defun chirp-unsent-capture-source (buffer)
   "Capture BUFFER's exact unsent controller and collection, or return nil."
@@ -61,7 +63,8 @@ Either `draft' or `scheduled'.")
       (when (derived-mode-p 'chirp-unsent-mode)
         (chirp-unsent--make-source
          :buffer buffer
-         :collection chirp-unsent--collection :kind chirp-unsent-kind)))))
+         :collection chirp-unsent--collection
+         :kind chirp-unsent-kind)))))
 
 (defun chirp-unsent--source-current-p (source)
   "Return non-nil if SOURCE still owns its original collection."
@@ -112,11 +115,11 @@ Either `draft' or `scheduled'.")
 (defun chirp-unsent--preview (entry)
   "Return the Text column value for ENTRY."
   (pcase-let* (((map :texts :media-count) entry)
-              (text (string-replace "\n" " " (or (car texts) "")))
-              (media (or media-count 0))
-         (prefix (if (> media 0)
-                     (format "[%d img] " media)
-                   "")))
+               (text (string-replace "\n" " " (or (car texts) "")))
+               (media (or media-count 0))
+               (prefix (if (> media 0)
+                           (format "[%d img] " media)
+                         "")))
     (truncate-string-to-width (concat prefix text) 80 nil nil "…")))
 
 (defun chirp-unsent--row (entry)

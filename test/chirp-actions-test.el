@@ -13,7 +13,8 @@
 (defun chirp-test--attachment (file)
   "Return an attachment for FILE, which need not exist."
   (appkit-attachment--create
-   :file file :name (file-name-nondirectory file)
+   :file file
+   :name (file-name-nondirectory file)
    :media-type (if (string-suffix-p ".mp4" file) "video/mp4" "image/png")
    :size 3))
 
@@ -61,7 +62,7 @@ Return a list of (compose source foreign)."
 (ert-deftest chirp-compose-semantic-return-edits-multipart-draft-without-publishing ()
   "Native and modal Return edit drafts; explicit submit owns the payload."
   (dolist (state (append '(nil)
-                        (when (require 'evil nil t) '(normal motion insert))))
+                         (when (require 'evil nil t) '(normal motion insert))))
     (dolist (event '("RET" "<return>"))
       (pcase-let ((`(,compose . ,source)
                    (chirp-test--make-compose-buffer "first")))
@@ -243,7 +244,6 @@ Return a list of (compose source foreign)."
           (kill-buffer compose))
         (when (buffer-live-p source)
           (kill-buffer source))))))
-
 
 (ert-deftest chirp-compose-schedule-closes-after-success ()
   "Scheduling should submit one request and close the compose buffer."
@@ -563,7 +563,7 @@ Return a list of (compose source foreign)."
                             (1 '((media_id_string . "7")))
                             (2 (make-hash-table :test #'equal))
                             (_ '((processing_info . ((state . "pending")
-                             (check_after_secs . 30)))))))))
+                                                     (check_after_secs . 30)))))))))
                       ((symbol-function 'chirp-actions-show-error)
                        (lambda (message)
                          (setq reported message))))
@@ -998,7 +998,7 @@ Return a list of (compose source foreign)."
                  (chirp-test--compose-from-unsent
                   'scheduled
                   '(:id "2090" :kind scheduled :texts ("old")
-                         :execute-at 1786700000))))
+                    :execute-at 1786700000))))
       (let (deleted)
         (unwind-protect
             (cl-letf (((symbol-function 'chirp-x-graphql-request)
@@ -1093,8 +1093,11 @@ Return a list of (compose source foreign)."
                           :items '((:id "10" :text "original"))
                           :page '(:next-cursor "keep")))
              (surface (chirp-open-projection-view
-                       :id (make-symbol "created-source") :title "Created source"
-                       :state model :render-function #'ignore :printer #'ignore))
+                       :id (make-symbol "created-source")
+                       :title "Created source"
+                       :state model
+                       :render-function #'ignore
+                       :printer #'ignore))
              (source (appkit-surface-buffer surface))
              compose complete read-complete (reads 0))
         (unwind-protect
@@ -1149,8 +1152,11 @@ Return a list of (compose source foreign)."
                           :items '((:id "10" :text "original"))
                           :page '(:next-cursor "keep")))
              (surface (chirp-open-projection-view
-                       :id (make-symbol "compose-source") :title "Compose source"
-                       :state model :render-function #'ignore :printer #'ignore))
+                       :id (make-symbol "compose-source")
+                       :title "Compose source"
+                       :state model
+                       :render-function #'ignore
+                       :printer #'ignore))
              (source (appkit-surface-buffer surface))
              compose complete (reloads 0))
         (unwind-protect
@@ -1579,9 +1585,12 @@ Return a list of (compose source foreign)."
     (unwind-protect
         (save-window-excursion
           (let ((surface (chirp-open-projection-view
-                          :id 'action-test :title "Saved posts" :state state
+                          :id 'action-test
+                          :title "Saved posts"
+                          :state state
                           :render-function #'chirp-timeline--sync
-                          :printer #'chirp-render-print-tweet-row :select t)))
+                          :printer #'chirp-render-print-tweet-row
+                          :select t)))
             (setq buffer (appkit-surface-buffer surface))
             (with-current-buffer buffer (funcall function surface))))
       (chirp-stop)
@@ -1673,7 +1682,10 @@ Return a list of (compose source foreign)."
            (appkit-surface-stop surface)
            (let ((successor
                   (appkit-open-generated-surface
-                   type :app (chirp-app) :identity 'replacement :buffer buffer
+                   type
+                   :app (chirp-app)
+                   :identity 'replacement
+                   :buffer buffer
                    :input (list :type 'collection :items (list successor-tweet)
                                 :status '(:phase idle)))))
              (should-not (chirp-request-current-p buffer request))
@@ -1739,7 +1751,7 @@ Return a list of (compose source foreign)."
                   (appkit-loop-run-pass (appkit-surface-loop surface))
                   (should (= reads 1))
                   (should (equal (mapcar (lambda (item) (plist-get item :id))
-                                        (plist-get (appkit-surface-model surface) :items))
+                                         (plist-get (appkit-surface-model surface) :items))
                                  '("2")))
                   (should (string-match-p "Keep reply" (buffer-string)))
                   (should-not (string-match-p "Obsolete article\\|Delete root" (buffer-string))))))))

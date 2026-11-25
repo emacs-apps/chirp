@@ -239,10 +239,10 @@ When ACTIVE is non-nil, prefer the action-specific face for LABEL."
        start end
        (append
         `(chirp-entry-item ,entry
-          chirp-entry-url
-          ,(or (plist-get entry :url)
-               (plist-get entry :profile-url))
-          rear-nonsticky t)
+                           chirp-entry-url
+                           ,(or (plist-get entry :url)
+                                (plist-get entry :profile-url))
+                           rear-nonsticky t)
         (when key `(chirp-entry-id ,key)))))
     (put-text-property start (1+ start) 'chirp-entry-start t)))
 
@@ -365,8 +365,7 @@ make the metric an Appkit action."
   (let ((start (point)))
     (insert (chirp-render--metric-string label value active))
     (when action
-      (appkit-ui-add-action start (point) action
-                            :help-echo help-echo))))
+      (appkit-ui-add-action start (point) action :help-echo help-echo))))
 
 (defun chirp-render--reply-control-key (mode)
   "Return a comparison key for X reply-control MODE."
@@ -398,7 +397,9 @@ make the metric an Appkit action."
 PREFIX and PREFIX-FACE control indentation."
   (when-let* ((label (chirp-render--reply-control-label tweet)))
     (appkit-ui-insert-prefixed-lines
-     prefix label :face 'chirp-social-context-face :prefix-face prefix-face)))
+     prefix label
+     :face 'chirp-social-context-face
+     :prefix-face prefix-face)))
 
 (defun chirp-render--apply-text-entity (start text-length entity)
   "Apply X text ENTITY within TEXT-LENGTH characters inserted at START.
@@ -482,12 +483,16 @@ using PREFIX-FACE when provided."
     (when (and title
                (not (string-empty-p title))
                (not (string= title text)))
-      (appkit-ui-insert-prefixed-lines prefix (chirp-clean-text title) :face 'chirp-article-title-face :prefix-face prefix-face))
+      (appkit-ui-insert-prefixed-lines prefix (chirp-clean-text title)
+                                       :face 'chirp-article-title-face
+                                       :prefix-face prefix-face))
     (when (and preview
                (not (string-empty-p preview))
                (not (string= preview text))
                (not (string= preview title)))
-      (appkit-ui-insert-prefixed-lines prefix (chirp-clean-text preview) :face 'chirp-article-summary-face :prefix-face prefix-face))))
+      (appkit-ui-insert-prefixed-lines prefix (chirp-clean-text preview)
+                                       :face 'chirp-article-summary-face
+                                       :prefix-face prefix-face))))
 
 (defun chirp-render--insert-article-body (tweet &optional prefix prefix-face)
   "Insert the full article content for TWEET.
@@ -498,7 +503,9 @@ Precede each line with PREFIX using PREFIX-FACE when provided."
     (when (and title
                (not (string-empty-p title))
                (not (string= title text)))
-      (appkit-ui-insert-prefixed-lines prefix (chirp-clean-text title) :face 'chirp-article-title-face :prefix-face prefix-face))
+      (appkit-ui-insert-prefixed-lines prefix (chirp-clean-text title)
+                                       :face 'chirp-article-title-face
+                                       :prefix-face prefix-face))
     (dolist (segment (chirp-article-segments article-text))
       (pcase-let (((map :type :text :media) segment))
         (pcase type
@@ -602,12 +609,15 @@ PREFIX supplies the card's outer nesting indentation."
                                       card-prefix
                                       (chirp-render--truncate-link-card-text description 220)
                                       :face 'chirp-link-card-description-face))
-                                   (chirp-render--insert-link-card-image image-url card-prefix)) :prefix prefix :border-face 'chirp-quoted-tweet-border-face :action (and (stringp url)
-                                   (not (string-empty-p url))
-                                   (lambda ()
-                                     (browse-url url)))
-                                   :help-echo (and url (format "Open %s" url))
-                                   :properties `(chirp-subentry-url ,url))
+                                   (chirp-render--insert-link-card-image image-url card-prefix))
+                                 :prefix prefix
+                                 :border-face 'chirp-quoted-tweet-border-face
+                                 :action (and (stringp url)
+                                              (not (string-empty-p url))
+                                              (lambda ()
+                                                (browse-url url)))
+                                 :help-echo (and url (format "Open %s" url))
+                                 :properties `(chirp-subentry-url ,url))
       (insert "\n"))))
 
 (defun chirp-render--insert-link-cards (tweet &optional prefix prefix-face)
@@ -630,7 +640,7 @@ Only the server's final-counts flag identifies final results."
    ((chirp-poll-closed-p poll) "Voting closed; results not final")
    ((numberp (plist-get poll :end-time))
     (let ((seconds (max 1 (ceiling (- (plist-get poll :end-time)
-                                    (float-time))))))
+                                      (float-time))))))
       (cond
        ((>= seconds 86400)
         (format "%dd %dh left" (/ seconds 86400) (/ (% seconds 86400) 3600)))
@@ -703,7 +713,9 @@ remain hidden until the viewer has voted or voting has closed."
                                   (format "%d %s · %s"
                                           total (if (= total 1) "vote" "votes")
                                           (chirp-render--poll-status poll state))
-                                  :face 'chirp-meta-face))) :prefix prefix :border-face 'chirp-quoted-tweet-border-face )
+                                  :face 'chirp-meta-face)))
+                             :prefix prefix
+                             :border-face 'chirp-quoted-tweet-border-face )
       (insert "\n"))))
 
 ;;; Quoted Tweets and Replies
@@ -736,11 +748,11 @@ remain hidden until the viewer has voted or voting has closed."
                         (or (plist-get quoted :author-name)
                             (plist-get quoted :id) "Open"))
                 'face 'chirp-link-face))
-       (appkit-ui-add-action start (point) #'chirp-open-entry-at-point
-                             :help-echo "Open quoted post")
+       (appkit-ui-add-action start (point) #'chirp-open-entry-at-point :help-echo "Open quoted post")
        (insert "\n")
        (appkit-ui-apply-line-prefix start (point) card-prefix)))
-   :prefix prefix :border-face 'chirp-quoted-tweet-border-face
+   :prefix prefix
+   :border-face 'chirp-quoted-tweet-border-face
    :properties (list 'chirp-subentry-item quoted
                      'chirp-subentry-url (plist-get quoted :url))))
 
@@ -759,7 +771,8 @@ Only local links and controls are mouse actions; the body remains scrollable."
                      :show-reply-context t
                      :write-actions-p write-actions-p)
                     (appkit-ui-apply-line-prefix body-start (point) card-prefix)))
-                :prefix prefix :border-face 'chirp-quoted-tweet-border-face)))
+                :prefix prefix
+                :border-face 'chirp-quoted-tweet-border-face)))
     (chirp-render--mark-subentry (car span) (cdr span) tweet)
     span))
 
@@ -785,7 +798,9 @@ actions.  Unresolved, repeated, and depth-limited quotes retain an open link."
               (let ((chirp-render--quoted-tweet-depth
                      (1+ chirp-render--quoted-tweet-depth)))
                 (chirp-render-insert-tweet-card
-                 quoted :prefix prefix :write-actions-p write-actions-p)))))
+                 quoted
+                 :prefix prefix
+                 :write-actions-p write-actions-p)))))
       (when span
         (put-text-property (car span) (1+ (car span))
                            'chirp-entry-start nil)))))
@@ -857,13 +872,13 @@ When COMPACTP is non-nil, omit alt text and make a missing video actionable."
   (pcase-let* (((map (:alt raw-alt) :type :width :height) media)
                (alt (chirp-first-nonblank raw-alt))
                (kind (pcase type
-                 ("video"
-                  (format "video%s"
-                          (if (and width height)
-                              (format " %sx%s" width height)
-                            (if compactp " open" ""))))
-                 ("animated_gif" "gif")
-                 (_ "image"))))
+                       ("video"
+                        (format "video%s"
+                                (if (and width height)
+                                    (format " %sx%s" width height)
+                                  (if compactp " open" ""))))
+                       ("animated_gif" "gif")
+                       (_ "image"))))
     (if (and (not compactp)
              alt
              (stringp alt)
@@ -892,8 +907,8 @@ When COMPACTP is non-nil, omit alt text and make a missing video actionable."
              (chirp-media-open media-list index
                                (or chirp--view-title "Chirp Media")))
    :properties `(chirp-media-item ,media
-                 chirp-media-index ,index
-                 chirp-media-list ,media-list)
+                                  chirp-media-index ,index
+                                  chirp-media-list ,media-list)
    :help-echo "Open media"))
 
 (defun chirp-render--insert-media-track
@@ -962,10 +977,12 @@ When COMPACTP is non-nil, omit alt text and make a missing video actionable."
                     (chirp-media-thumbnail-image
                      media (and crop-specs (aref crop-specs index)))))))
     (appkit-media-insert-grid
-     cells :bands (plist-get plan :bands)
+     cells
+     :bands (plist-get plan :bands)
      :band-slices (plist-get plan :band-slices)
      :gap (if plan chirp-media-layout-cover-gap 0)
-     :prefix prefix :prefix-face prefix-face)))
+     :prefix prefix
+     :prefix-face prefix-face)))
 
 (defun chirp-render--insert-media-text-cell (media media-list index &optional prefix prefix-face)
   "Insert one compact text entry for hidden MEDIA.
@@ -1001,7 +1018,7 @@ contexts use the cover grid."
 
 (cl-defun chirp-render--insert-tweet-heading
     (tweet &key prefix prefix-face avatar-p (time-p t) (time-format 'compact)
-           (newline-p t))
+     (newline-p t))
   "Insert TWEET's author heading.
 
 PREFIX and PREFIX-FACE control indentation.  AVATAR-P controls the avatar;
@@ -1070,11 +1087,13 @@ block ends in a newline."
     (pcase (plist-get tweet :timeline-context)
       ('related
        (appkit-ui-insert-prefixed-lines
-        prefix "Related tweet" :face 'chirp-thread-related-context
+        prefix "Related tweet"
+        :face 'chirp-thread-related-context
         :prefix-face prefix-face))
       ('pinned
        (appkit-ui-insert-prefixed-lines
-        prefix "Pinned" :face 'chirp-social-context-face
+        prefix "Pinned"
+        :face 'chirp-social-context-face
         :prefix-face prefix-face)))
     (pcase-let (((map :retweeted-by :retweeted-by-name) tweet))
       (when retweeted-by
@@ -1104,12 +1123,14 @@ block ends in a newline."
        :help-echo "Reply")
       (insert "   ")
       (chirp-render--insert-metric
-       'retweet retweet-count :active retweeted-p
+       'retweet retweet-count
+       :active retweeted-p
        :action (and write-actions-p #'chirp-toggle-retweet-at-point)
        :help-echo "Repost")
       (insert "   ")
       (chirp-render--insert-metric
-       'like like-count :active liked-p
+       'like like-count
+       :active liked-p
        :action (and write-actions-p #'chirp-toggle-like-at-point)
        :help-echo "Like")
       (insert "   ")
@@ -1119,7 +1140,8 @@ block ends in a newline."
        :help-echo "Quote")
       (insert "   ")
       (chirp-render--insert-metric
-       'bookmark bookmark-count :active bookmarked-p
+       'bookmark bookmark-count
+       :active bookmarked-p
        :action (and write-actions-p #'chirp-toggle-bookmark-at-point)
        :help-echo "Bookmark")
       (insert "   ")
@@ -1129,8 +1151,8 @@ block ends in a newline."
 
 (cl-defun chirp-render--insert-tweet-body
     (tweet &key prefix prefix-face reply-context-prefix show-reply-context
-           article-mode media-presentation (write-actions-p t)
-           (trailing-newlines 1))
+     article-mode media-presentation (write-actions-p t)
+     (trailing-newlines 1))
   "Insert TWEET content and actions.
 
 PREFIX and PREFIX-FACE control indentation.  REPLY-CONTEXT-PREFIX overrides
@@ -1146,7 +1168,7 @@ nested quote instead."
               'full
             article-mode)))
     (when-let* ((handle (and show-reply-context
-                            (map-elt tweet :reply-to-handle)))
+                             (map-elt tweet :reply-to-handle)))
                 (start (point)))
       (insert (propertize "replying to "
                           'face 'chirp-thread-reply-context-face))
@@ -1195,7 +1217,7 @@ nested quote instead."
 
 (cl-defun chirp-render--insert-tweet
     (tweet &key prefix prefix-face show-reply-context article-mode reply-parent
-           media-presentation (write-actions-p t) (time-format 'compact))
+     media-presentation (write-actions-p t) (time-format 'compact))
   "Insert TWEET at point, optionally prefixed for thread rendering.
 
 PREFIX and PREFIX-FACE control indentation.  SHOW-REPLY-CONTEXT controls the
@@ -1227,8 +1249,7 @@ layout.  WRITE-ACTIONS-P controls mutation actions, while TIME-FORMAT selects
 
 (defun chirp-render-insert-tweet (tweet)
   "Insert TWEET at point."
-  (chirp-render--insert-tweet tweet
-                              :media-presentation 'carousel))
+  (chirp-render--insert-tweet tweet :media-presentation 'carousel))
 
 (defun chirp-render-insert-edit-history-row (row)
   "Insert one normalized edit-history ROW."
@@ -1250,8 +1271,8 @@ layout.  WRITE-ACTIONS-P controls mutation actions, while TIME-FORMAT selects
     (add-text-properties
      start (point)
      `(chirp-entry-id ,key
-       chirp-entry-item ,tweet
-       rear-nonsticky t))
+                      chirp-entry-item ,tweet
+                      rear-nonsticky t))
     (cons start (point))))
 
 (defun chirp-render-insert-discussion-entry (row)
@@ -1263,52 +1284,52 @@ tweet content and actions."
   (pcase-let* (((map :tweet :key :focus-p :role :depth :parent-key :connector) row)
                (show-reply-context
                 (and (eq role 'tree) (> (or depth 0) 1)))
-         (span
-          (appkit-discussion-insert-entry
-           (appkit-discussion-entry-create
-            :key key
-            :parent-key parent-key
-            :depth depth
-            :connector connector
-            :avatar nil
-            :avatar-fallback " "
-            :context-inserter
-            (lambda ()
-              (chirp-render--insert-tweet-context
-               tweet
-               :trailing-newline-p nil))
-            :heading-inserter
-            (lambda ()
-              (chirp-render--insert-tweet-heading
-               tweet
-               :avatar-p t
-               :time-p nil
-               :newline-p nil))
-            :time (if focus-p
-                      (chirp-time-format-full
-                       (plist-get tweet :created-at))
-                    (chirp-time-format-compact
-                     (plist-get tweet :created-at)))
-            :body-inserter
-            (lambda (body-prefix _properties)
-              (let ((body-start (point)))
-                (chirp-render--insert-tweet-body
-                 tweet
-                 :prefix nil
-                 :reply-context-prefix nil
-                 :show-reply-context show-reply-context
-                 :article-mode (and focus-p 'full)
-                 :media-presentation 'carousel
-                 :trailing-newlines 0)
-                (appkit-ui-apply-line-prefix
-                 body-start (point) body-prefix)))
-            :properties
-            (list 'chirp-entry-item tweet
-                  'chirp-entry-id key
-                  'chirp-entry-url (plist-get tweet :url)
-                  'rear-nonsticky t))
-           :width (chirp--view-width)
-           :avatar-p nil)))
+               (span
+                (appkit-discussion-insert-entry
+                 (appkit-discussion-entry-create
+                  :key key
+                  :parent-key parent-key
+                  :depth depth
+                  :connector connector
+                  :avatar nil
+                  :avatar-fallback " "
+                  :context-inserter
+                  (lambda ()
+                    (chirp-render--insert-tweet-context
+                     tweet
+                     :trailing-newline-p nil))
+                  :heading-inserter
+                  (lambda ()
+                    (chirp-render--insert-tweet-heading
+                     tweet
+                     :avatar-p t
+                     :time-p nil
+                     :newline-p nil))
+                  :time (if focus-p
+                            (chirp-time-format-full
+                             (plist-get tweet :created-at))
+                          (chirp-time-format-compact
+                           (plist-get tweet :created-at)))
+                  :body-inserter
+                  (lambda (body-prefix _properties)
+                    (let ((body-start (point)))
+                      (chirp-render--insert-tweet-body
+                       tweet
+                       :prefix nil
+                       :reply-context-prefix nil
+                       :show-reply-context show-reply-context
+                       :article-mode (and focus-p 'full)
+                       :media-presentation 'carousel
+                       :trailing-newlines 0)
+                      (appkit-ui-apply-line-prefix
+                       body-start (point) body-prefix)))
+                  :properties
+                  (list 'chirp-entry-item tweet
+                        'chirp-entry-id key
+                        'chirp-entry-url (plist-get tweet :url)
+                        'rear-nonsticky t))
+                 :width (chirp--view-width)
+                 :avatar-p nil)))
     (put-text-property (car span) (1+ (car span))
                        'chirp-entry-start t)
     span))
@@ -1382,8 +1403,7 @@ PREVIOUS supplies direct-reply context.  Return the post's start."
                 (handle handle))
       (let ((action-start (point)))
         (insert (propertize action-label 'face 'chirp-profile-action-face))
-        (appkit-ui-add-action action-start (point) #'chirp-toggle-follow-user-at-point
-                              :help-echo "Toggle follow"))
+        (appkit-ui-add-action action-start (point) #'chirp-toggle-follow-user-at-point :help-echo "Toggle follow"))
       (when (and viewer-following-p viewer-followed-by-p)
         (insert (propertize "  Mutuals" 'face 'chirp-profile-action-secondary-face)))
       (insert "\n"))

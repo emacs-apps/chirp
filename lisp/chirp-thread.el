@@ -327,8 +327,7 @@ protected."
           (plist-get (plist-get state :status) :phase) 'idle
           (plist-get (plist-get state :status) :message) nil)
     (appkit-surface-post view
-                         (appkit-projection-change-create
-                          :position (or position 'first)))
+                         (appkit-projection-change-create :position (or position 'first)))
     (appkit-surface-post view
                          (appkit-projection-change-create
                           :full-p t

@@ -219,7 +219,9 @@ commands still work, and displays alt text when the backend provides it."
              (appkit-app-type-create
               :name 'chirp
               :init (lambda (_context _input)
-                      (appkit-next :model (chirp--make-session) :render appkit-render-none))
+                      (appkit-next
+                       :model (chirp--make-session)
+                       :render appkit-render-none))
               :update (lambda (context session message)
                         (let ((chirp--app app))
                           (chirp--app-update context session message)))
@@ -532,7 +534,8 @@ revisited later."
 
 (cl-defstruct (chirp--request (:constructor chirp--request-create))
   "A request's exact Surface and logical view incarnation."
-  surface model)
+  surface
+  model)
 
 (defun chirp-begin-request (buffer)
   "Return a new request token for BUFFER."
@@ -589,12 +592,11 @@ revisited later."
                     (plist-get state :wrap-navigation) t))
     (chirp--apply-buffer-name (current-buffer) title)
     (setq-local chirp--projection
-                (appkit-projection-create printer anchor-property
-                                          :no-separator-p t))))
+                (appkit-projection-create printer anchor-property :no-separator-p t))))
 
 (cl-defun chirp-open-projection-view
     (&key id title state render-function printer (mode 'chirp-view-mode)
-          (anchor-property 'chirp-entry-id) setup ready select)
+     (anchor-property 'chirp-entry-id) setup ready select)
   "Open or reuse the generated Chirp Surface identified by ID."
   (dolist (pair '((:media-intent . nil) (:media-phase . idle) (:media-error . nil)))
     (unless (plist-member state (car pair)) (nconc state (list (car pair) (cdr pair)))))
@@ -628,8 +630,7 @@ revisited later."
                              (chirp--setup-projection-view surface title printer anchor-property)))
                   :merge #'appkit-projection-change-merge
                   :resource-request (lambda (keys)
-                                      (appkit-projection-change-create
-                                       :resources keys))
+                                      (appkit-projection-change-create :resources keys))
                   :render render-function
                   :recover (lambda (surface app model _condition)
                              (let ((inhibit-read-only t)) (erase-buffer))
@@ -1116,8 +1117,8 @@ revisited later."
   "Return OBJECT or LEGACY's display text range, or nil."
   (chirp--display-text-range
    (or (when (chirp-object-p object)
-     (cdr (or (assq 'display_text_range object)
-              (assq 'displayTextRange object))))
+         (cdr (or (assq 'display_text_range object)
+                  (assq 'displayTextRange object))))
        (when (chirp-object-p legacy)
          (cdr (or (assq 'display_text_range legacy)
                   (assq 'displayTextRange legacy)))))))
@@ -1684,13 +1685,13 @@ Deeper quotes remain available as links.  Zero shows only quote links."
   "Return a quoted tweet decoded from X VALUE, or an ID-only placeholder."
   (when (chirp-object-p value)
     (or (when-let* ((quoted
-                    (or (cdr (or (assq 'quotedTweet value)
-                                 (assq 'quoted_tweet value)))
-                        (map-nested-elt value '(quoted_status_result result)))))
+                     (or (cdr (or (assq 'quotedTweet value)
+                                  (assq 'quoted_tweet value)))
+                         (map-nested-elt value '(quoted_status_result result)))))
           (chirp--tweet-from-x quoted))
         (when-let* ((id (chirp-first-nonblank
-                        (map-nested-elt value '(legacy quoted_status_id_str))
-                        (map-nested-elt value '(quoted_status_id_str)))))
+                         (map-nested-elt value '(legacy quoted_status_id_str))
+                         (map-nested-elt value '(quoted_status_id_str)))))
           (list :kind 'tweet :id id
                 :url (format "https://x.com/i/status/%s" id)
                 :quote-placeholder-p t)))))
@@ -1996,7 +1997,9 @@ Retweets use their wrapper ID so the wrapper and original remain distinct."
       (appkit-next
        :model model
        :render (appkit-projection-change-create
-                :full-p t :frame-p t :resources resources
+                :full-p t
+                :frame-p t
+                :resources resources
                 :position 'preserve)))))
 
 (defun chirp--posts-created-eligible-p (model)
@@ -2048,7 +2051,9 @@ Retweets use their wrapper ID so the wrapper and original remain distinct."
         (appkit-next
          :model model
          :render (appkit-projection-change-create
-                  :full-p t :frame-p t :position 'preserve))))))
+                  :full-p t
+                  :frame-p t
+                  :position 'preserve))))))
 
 (defun chirp--app-update (context session message)
   "Commit MESSAGE to its owning SESSION, never a successor application."
@@ -2060,7 +2065,7 @@ Retweets use their wrapper ID so the wrapper and original remain distinct."
       ('chirp-quote-loaded
        (let ((state (nth 1 message)))
          (when (memq state (hash-table-values
-                           (chirp--session-primary-feed-states session)))
+                            (chirp--session-primary-feed-states session)))
            (chirp--apply-quoted-tweet
             state (nth 2 message) (nth 3 message) (nth 4 message)))))
       ('chirp-clear-tweet-overrides
@@ -2083,7 +2088,9 @@ Retweets use their wrapper ID so the wrapper and original remain distinct."
             (lambda (_kind state) (chirp--apply-tweet-result state message))
             (chirp--session-primary-feed-states session)))))
       (_ (error "Unsupported Chirp App message: %S" message)))
-    (appkit-next :model session :render appkit-render-none)))
+    (appkit-next
+     :model session
+     :render appkit-render-none)))
 
 ;;; Tweet Fields
 
@@ -2128,8 +2135,8 @@ Retweets use their wrapper ID so the wrapper and original remain distinct."
   (let* ((tweet (chirp--tweet-result object))
          (legacy (map-nested-elt tweet '(legacy)))
          (control (or (when (chirp-object-p legacy)
-           (cdr (or (assq 'conversation_control legacy)
-                    (assq 'conversationControl legacy))))
+                        (cdr (or (assq 'conversation_control legacy)
+                                 (assq 'conversationControl legacy))))
                       (when (chirp-object-p tweet)
                         (cdr (or (assq 'conversation_control tweet)
                                  (assq 'conversationControl tweet))))))
@@ -2156,8 +2163,8 @@ Retweets use their wrapper ID so the wrapper and original remain distinct."
   "Return normalized edit-history metadata carried by tweet OBJECT."
   (let* ((tweet (chirp--tweet-result object))
          (control (when (chirp-object-p tweet)
-           (cdr (or (assq 'edit_control tweet)
-                    (assq 'editControl tweet)))))
+                    (cdr (or (assq 'edit_control tweet)
+                             (assq 'editControl tweet)))))
          (initial-control
           (and (chirp-object-p control)
                (when (chirp-object-p control)
@@ -2210,12 +2217,12 @@ Retweets use their wrapper ID so the wrapper and original remain distinct."
                 (map-nested-elt tweet '(note_tweet note_tweet_results result text))
                 (map-nested-elt tweet '(note_tweet text))))
          (stats (or (when (chirp-object-p tweet)
-           (cdr (or (assq 'favorite_count tweet)
-                    (assq 'retweet_count tweet)
-                    (assq 'reply_count tweet)
-                    (assq 'quote_count tweet)
-                    (assq 'bookmark_count tweet)
-                    (assq 'view_count tweet))))
+                      (cdr (or (assq 'favorite_count tweet)
+                               (assq 'retweet_count tweet)
+                               (assq 'reply_count tweet)
+                               (assq 'quote_count tweet)
+                               (assq 'bookmark_count tweet)
+                               (assq 'view_count tweet))))
                     (and metrics
                          (when (chirp-object-p metrics)
                            (cdr (or (assq 'likes metrics)
@@ -2233,8 +2240,8 @@ Retweets use their wrapper ID so the wrapper and original remain distinct."
     (and (chirp-object-p tweet)
          id
          (or text stats (when (chirp-object-p tweet)
-           (cdr (or (assq 'conversationId tweet)
-                    (assq 'conversation_id tweet)))))
+                          (cdr (or (assq 'conversationId tweet)
+                                   (assq 'conversation_id tweet)))))
          (not (chirp-user-like-p tweet)))))
 
 (defun chirp-find-first-object (value predicate)
@@ -2263,8 +2270,8 @@ Retweets use their wrapper ID so the wrapper and original remain distinct."
 (defun chirp--extract-user-object (object)
   "Extract the most relevant user object from OBJECT."
   (let ((direct (or (when (chirp-object-p object)
-    (cdr (or (assq 'user object)
-             (assq 'author object))))
+                      (cdr (or (assq 'user object)
+                               (assq 'author object))))
                     (map-nested-elt object '(core user_results result))
                     (map-nested-elt object '(author_results result))
                     (map-nested-elt object '(user_results result))
@@ -2280,12 +2287,12 @@ Prefer ALIASES, then relationship perspectives, then legacy and REST fields.
 A present false value takes precedence over lower-priority representations."
   (let-alist user
     (let* ((cell (or (cl-loop for alias in aliases
-                             for cell = (assq alias user)
-                             when cell return cell)
-                    (and (chirp-object-p .relationship_perspectives)
-                         (assq field .relationship_perspectives))
-                    (and (chirp-object-p .legacy)
-                         (assq field .legacy))))
+                              for cell = (assq alias user)
+                              when cell return cell)
+                     (and (chirp-object-p .relationship_perspectives)
+                          (assq field .relationship_perspectives))
+                     (and (chirp-object-p .legacy)
+                          (assq field .legacy))))
            (value (if cell
                       (cdr cell)
                     (let ((value (map-elt user field)))
@@ -2705,7 +2712,7 @@ over the card's `t.co` permalink."
            when url
            append (cl-loop for key in '(media_id media_key id)
                            for identifier = (and (chirp-object-p media)
-                                                  (alist-get key media))
+                                                 (alist-get key media))
                            when identifier
                            collect (cons (format "%s" identifier) url))))
 
@@ -3161,7 +3168,9 @@ over the card's `t.co` permalink."
       ((pred (lambda (key) (eq key appkit-chat-history-effect-key)))
        (chirp-dm-conversation--update
         context model '(chirp-dm-conversation history-failed "History request could not be committed")))
-      (_ (appkit-next :model model :render appkit-render-none))))
+      (_ (appkit-next
+          :model model
+          :render appkit-render-none))))
    ((appkit-projection-change-p message)
     (appkit-next
      :model model
@@ -3232,8 +3241,7 @@ over the card's `t.co` permalink."
 (defun chirp--geometry-changed (surface _width)
   "Request a layout update after SURFACE's canonical geometry changes."
   (appkit-surface-post surface
-                       (appkit-projection-change-create
-                        :geometry-p t)))
+                       (appkit-projection-change-create :geometry-p t)))
 
 (provide 'chirp-core)
 

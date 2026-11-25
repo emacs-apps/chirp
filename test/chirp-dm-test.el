@@ -483,7 +483,7 @@
                 (((symbol-function 'chirp-backend-dm-send-reply)
                   (lambda
                     (conversation-id text target-event key-events
-                                     callback &rest options)
+                     callback &rest options)
                     (setq sent
                           (list conversation-id text target-event
                                 key-events)
@@ -555,7 +555,7 @@
                 (((symbol-function 'chirp-backend-dm-send-reaction)
                   (lambda
                     (_conversation-id _target-event _emoji remove
-                                      success &rest options)
+                     success &rest options)
                     (setq callback success reaction-owner
                           (plist-get options :owner) remove-p remove)
                     request)))
@@ -635,7 +635,7 @@
 (ert-deftest chirp-dm-plain-message-return-preserves-point-draft-and-state ()
   "Native and modal Return leave ordinary messages and their drafts alone."
   (dolist (state (append '(nil)
-                        (when (require 'evil nil t) '(normal motion insert))))
+                         (when (require 'evil nil t) '(normal motion insert))))
     (dolist (event '("RET" "<return>"))
       (let ((chirp--app nil) buffer)
         (unwind-protect
@@ -673,7 +673,7 @@
 (ert-deftest chirp-dm-semantic-return-captures-newlines-and-preserves-failed-send ()
   "Native and modal Return share prefix policy and real send ownership."
   (dolist (state (append '(nil)
-                        (when (require 'evil nil t) '(normal motion insert))))
+                         (when (require 'evil nil t) '(normal motion insert))))
     (dolist (event '("RET" "<return>"))
       (let ((chirp--app nil) buffer captured (sends 0))
         (unwind-protect
@@ -765,7 +765,7 @@
               (chirp-dm-test--drain other-view)
               (should (= reads 0))
               (should (equal (mapcar (lambda (event) (plist-get event :id))
-                                    (chirp-dm-conversation--events state))
+                                     (chirp-dm-conversation--events state))
                              '("20" "21")))
               (with-current-buffer buffer
                 (should (eq old-node (appkit-chat-timeline-node "20")))
@@ -863,7 +863,7 @@
               (((symbol-function 'chirp-backend-dm-send-attachments)
                 (lambda
                   (_conversation-id text attachments callback &rest
-                                    options)
+                   options)
                   (cl-incf calls)
                   (setq captured (list text attachments))
                   (if (= calls 1)
@@ -1124,8 +1124,8 @@
               (funcall success (chirp-dm-test--normalized-event "21" "21" "late") nil)
               (chirp-dm-test--drain other-view)
               (should (equal (mapcar (lambda (event) (plist-get event :id))
-                                    (chirp-dm-conversation--events
-                                     (appkit-surface-model other-view)))
+                                     (chirp-dm-conversation--events
+                                      (appkit-surface-model other-view)))
                              '("20")))
               (with-current-buffer other
                 (should (equal (appkit-chatbuf-input-string) "other draft"))
@@ -1169,7 +1169,9 @@
             (cl-letf (((symbol-function 'chirp-media--prefetch-enabled-p) (lambda () t))
                       ((symbol-function 'chirp-media--load-image-resource)
                        (lambda (&rest _)
-                         (appkit-cancellation-create :kind 'transport :cancel #'ignore))))
+                         (appkit-cancellation-create
+                          :kind 'transport
+                          :cancel #'ignore))))
               (setq buffer (chirp-dm-conversation-open conversation))
               (with-current-buffer buffer
                 (let ((view (appkit-current-surface)))
@@ -1217,7 +1219,7 @@
                              '((pagination (complete . t))
                                (encodedKeyEvents
                                 "recovery-key-event")))
-                  (chirp-dm-test--drain (with-current-buffer buffer (appkit-current-surface)))
+                    (chirp-dm-test--drain (with-current-buffer buffer (appkit-current-surface)))
                     (should
                      (equal
                       (mapcar (lambda (event) (plist-get event :id))
@@ -1324,7 +1326,7 @@
                              (list fresh) :has-more t :older-cursor
                              '(:sequence-id "30" :key-version "0"))
                        nil)
-                  (chirp-dm-test--drain (with-current-buffer buffer (appkit-current-surface)))
+              (chirp-dm-test--drain (with-current-buffer buffer (appkit-current-surface)))
               (let*
                   ((view
                     (with-current-buffer buffer
@@ -1346,7 +1348,7 @@
                          '((pagination
                             (nextCursor :sequence-id "25"
                              :key-version "0"))))
-                  (chirp-dm-test--drain (with-current-buffer buffer (appkit-current-surface)))
+                (chirp-dm-test--drain (with-current-buffer buffer (appkit-current-surface)))
                 (should
                  (equal bridge-cursors
                         '((:sequence-id "30" :key-version "0")
@@ -1359,7 +1361,7 @@
                 (funcall bridge-callback
                          (list oldest current intermediate)
                          '((pagination (complete . t))))
-                  (chirp-dm-test--drain (with-current-buffer buffer (appkit-current-surface)))
+                (chirp-dm-test--drain (with-current-buffer buffer (appkit-current-surface)))
                 (should
                  (equal
                   (mapcar (lambda (event) (plist-get event :id))
@@ -1409,7 +1411,7 @@
               (funcall refresh-callback
                        (chirp-dm-test--normalized-conversation fresh)
                        nil)
-                  (chirp-dm-test--drain (with-current-buffer buffer (appkit-current-surface)))
+              (chirp-dm-test--drain (with-current-buffer buffer (appkit-current-surface)))
               (funcall bridge-callback
                        (list
                         (chirp-dm-test--normalized-event "29" "29"
@@ -1417,7 +1419,7 @@
                        '((pagination
                           (nextCursor :sequence-id "25" :key-version
                            "0"))))
-                  (chirp-dm-test--drain (with-current-buffer buffer (appkit-current-surface)))
+              (chirp-dm-test--drain (with-current-buffer buffer (appkit-current-surface)))
               (funcall bridge-callback
                        (list
                         (chirp-dm-test--normalized-event "28" "28"
@@ -1425,7 +1427,7 @@
                        '((pagination
                           (nextCursor :sequence-id "30" :key-version
                            "0"))))
-                  (chirp-dm-test--drain (with-current-buffer buffer (appkit-current-surface)))
+              (chirp-dm-test--drain (with-current-buffer buffer (appkit-current-surface)))
               (let*
                   ((view
                     (with-current-buffer buffer
@@ -1505,7 +1507,7 @@
                         (chirp-dm-test--normalized-event "10" "10"
                                                          "stale"))
                        nil)
-                  (chirp-dm-test--drain (with-current-buffer buffer (appkit-current-surface)))
+              (chirp-dm-test--drain (with-current-buffer buffer (appkit-current-surface)))
               (let
                   ((view
                     (with-current-buffer buffer
@@ -1526,7 +1528,7 @@
                                :has-more t :older-cursor
                                '(:sequence-id "20" :key-version "0"))
                          nil)
-                  (chirp-dm-test--drain (with-current-buffer buffer (appkit-current-surface)))
+                (chirp-dm-test--drain (with-current-buffer buffer (appkit-current-surface)))
                 (should
                  (equal
                   (mapcar (lambda (event) (plist-get event :id))
@@ -1668,7 +1670,7 @@
                ((symbol-function 'chirp-xchat-native-decrypt-events)
                 (lambda (&rest _args) (cl-incf native-calls))))
             (let* ((event (append '(:encrypted-p t :encoded-event "ciphertext")
-                                 (chirp-dm-test--normalized-event "20" "20" nil)))
+                                  (chirp-dm-test--normalized-event "20" "20" nil)))
                    (conversation (chirp-dm-test--normalized-conversation event)))
               (setf (plist-get conversation :has-more) nil
                     (plist-get conversation :older-cursor) nil)
@@ -1741,14 +1743,14 @@
                 (chirp-dm-conversation--request view 'refresh)
                 (chirp-dm-test--drain view)
                 (should (equal (mapcar (lambda (event) (plist-get event :id))
-                                      (chirp-dm-conversation--events state)) '("20")))
+                                       (chirp-dm-conversation--events state)) '("20")))
                 (with-current-buffer buffer (should (appkit-chat-history-loading-p)))
                 (kill-buffer buffer)
                 ;; A late resolver is fenced even after the view disappears.
                 (funcall (car callbacks) (chirp-dm-test--normalized-conversation old fresh) nil)
                 (appkit-loop-run-pass (appkit-app-loop chirp--app))
                 (should (equal (mapcar (lambda (event) (plist-get event :id))
-                                      (chirp-dm-conversation--events state)) '("20")))))))
+                                       (chirp-dm-conversation--events state)) '("20")))))))
       (chirp-stop) (when (buffer-live-p buffer) (kill-buffer buffer)))))
 
 (ert-deftest chirp-dm-history-queued-reply-cannot-clear-new-loading ()
@@ -1796,7 +1798,6 @@
               (should-not (plist-get (appkit-surface-model view) :loading-p)))))
       (chirp-stop) (when (buffer-live-p buffer) (kill-buffer buffer)))))
 
-
 (ert-deftest chirp-dm-render-recovery-preserves-running-history ()
   "Rebuilding presentation must keep the current window and loading gate."
   (let ((chirp--app nil) buffer request (canceled 0))
@@ -1836,6 +1837,7 @@
               (kill-buffer buffer)
               (should (= canceled 1)))))
       (chirp-stop) (when (buffer-live-p buffer) (kill-buffer buffer)))))
+
 (ert-deftest chirp-dm-history-rejected-commit-releases-request ()
   "Losing the canonical conversation while a commit waits ends loading."
   (let ((chirp--app nil) buffer callback)
@@ -1857,10 +1859,9 @@
                 (should-not (appkit-effect-runtime-request
                              (appkit-surface-effect-runtime view) appkit-chat-history-effect-key))
                 (should (eq 'error (plist-get (chirp-dm-conversation--status
-                                              (appkit-surface-model view)) :phase)))))))
+                                               (appkit-surface-model view)) :phase)))))))
       (chirp-stop) (when (buffer-live-p buffer) (kill-buffer buffer)))))
 
 (provide 'chirp-dm-test)
 
 ;;; chirp-dm-test.el ends here
-

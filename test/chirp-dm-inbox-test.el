@@ -52,9 +52,9 @@
           '(:id "regular" :type direct :title "Alice" :preview "hello"
             :updated-at-msec "20" :muted-p t :participants nil :events nil))
          (request
-           '(:id "request" :type direct :title "Visitor" :preview "request"
-             :updated-at-msec "21" :message-request-p t
-             :participants nil :events nil))
+          '(:id "request" :type direct :title "Visitor" :preview "request"
+            :updated-at-msec "21" :message-request-p t
+            :participants nil :events nil))
          entries)
     (cl-letf (((symbol-function 'chirp-dm-inbox--view-user-id)
                (lambda (_view) "99")))
@@ -151,12 +151,12 @@
                     (plist-get second :title) "Bob")
               (funcall (nth 0 callbacks) (list first)
                        `((pagination (nextCursor \, cursor))))
-                (chirp-dm-test--drain view)
+              (chirp-dm-test--drain view)
               (with-current-buffer buffer (chirp-dm-load-more-inbox))
               (should
                (equal (plist-get (nth 1 options) :cursor) cursor))
               (funcall (nth 1 callbacks) (list first second) nil)
-                (chirp-dm-test--drain view)
+              (chirp-dm-test--drain view)
               (should
                (equal
                 (mapcar (lambda (item) (plist-get item :id))
@@ -280,8 +280,7 @@
                        (plist-get (appkit-surface-model inbox-view)
                                   :items)))
                      (conversation-buffer
-                      (chirp-dm-conversation-open conversation
-                                                  :refresh-p t)))
+                      (chirp-dm-conversation-open conversation :refresh-p t)))
                   (push conversation-buffer buffers)
                   (funcall refresh-callback
                            (chirp-dm-test--normalized-conversation old
@@ -320,7 +319,7 @@
             (setf (plist-get second :id) "conversation-2")
             (funcall (nth 0 callbacks) (list first)
                      `((pagination (nextCursor . ,cursor))))
-                (chirp-dm-test--drain view)
+            (chirp-dm-test--drain view)
             (chirp-dm-test--drain view)
             (with-current-buffer buffer
               (chirp-dm-load-more-inbox)
@@ -330,11 +329,11 @@
             (should (eq (plist-get (plist-get state :status) :phase) 'refresh))
             (funcall (nth 2 callbacks) (list second)
                      `((pagination (nextCursor . ,fresh-cursor))))
-                (chirp-dm-test--drain view)
+            (chirp-dm-test--drain view)
             (funcall (nth 1 callbacks) (list first) nil)
-                (chirp-dm-test--drain view)
+            (chirp-dm-test--drain view)
             (should (equal (mapcar (lambda (item) (plist-get item :id))
-                                  (plist-get state :items))
+                                   (plist-get state :items))
                            '("conversation-2")))
             (should (equal (plist-get (plist-get state :page) :next-cursor)
                            fresh-cursor))
@@ -342,14 +341,14 @@
               (chirp-dm-refresh-inbox)
               (chirp-dm-refresh-inbox))
             (funcall (nth 4 callbacks) (list first) nil)
-                (chirp-dm-test--drain view)
+            (chirp-dm-test--drain view)
             (funcall (nth 3 errors) "stale refresh error")
             (funcall (nth 3 callbacks) (list second)
                      `((pagination (nextCursor . ,fresh-cursor))))
-                (chirp-dm-test--drain view)
+            (chirp-dm-test--drain view)
             (chirp-dm-test--drain view)
             (should (equal (mapcar (lambda (item) (plist-get item :id))
-                                  (plist-get state :items))
+                                   (plist-get state :items))
                            '("conversation-1")))
             (should-not (plist-get state :loading-p))
             (should (eq (plist-get (plist-get state :status) :phase) 'idle))
@@ -361,7 +360,7 @@
               (setf (plist-get late :id) "unowned-conversation")
               (appkit-surface-send view (list 'chirp-model replacement))
               (funcall (nth 5 callbacks) (list late) nil)
-                (chirp-dm-test--drain view)
+              (chirp-dm-test--drain view)
               (funcall (nth 5 errors) "retired state error")
               (chirp-dm-test--drain view)
               (should (eq replacement (appkit-surface-model view)))
@@ -410,7 +409,7 @@
             (chirp-dm-test--drain inbox-view)
             (chirp-dm-test--drain view)
             (should (equal (mapcar #'chirp-dm-state--event-id
-                                  (plist-get conversation :events))
+                                   (plist-get conversation :events))
                            '("20")))
             (with-current-buffer inbox-buffer
               (should (string-match-p "new preview" (buffer-string))))
@@ -421,7 +420,7 @@
             (chirp-dm-test--drain view)
             (should bridge-callback)
             (should (equal (mapcar #'chirp-dm-state--event-id
-                                  (plist-get conversation :events))
+                                   (plist-get conversation :events))
                            '("20")))
             (funcall bridge-callback (list old middle fresh)
                      '((pagination (complete . t))))

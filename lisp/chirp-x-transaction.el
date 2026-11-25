@@ -72,7 +72,7 @@
                  row)
           (chirp-x-transaction--fail "malformed animation row"))
         (let ((values (mapcar #'string-to-number
-                             (split-string row "[^0-9]+" t))))
+                              (split-string row "[^0-9]+" t))))
           (unless (and (= (length values) 11)
                        (cl-every (lambda (value) (<= 0 value 255)) values))
             (chirp-x-transaction--fail "animation byte out of bounds"))
@@ -216,9 +216,9 @@ fraction terminates within fourteen hexadecimal digits."
            values)
       (dotimes (index 3)
         (push (floor (+ 0.5 (max 0 (min 255
-                                      (+ (aref row index)
-                                         (* eased (- (aref row (+ index 3))
-                                                     (aref row index))))))))
+                                        (+ (aref row index)
+                                           (* eased (- (aref row (+ index 3))
+                                                       (aref row index))))))))
               values))
       (setq values (nreverse values))
       ;; Computed CSS matrix serialization uses six significant digits before

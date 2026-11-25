@@ -186,7 +186,7 @@ When nil, Chirp falls back to a text placeholder for video-like media."
 
 (cl-defstruct (chirp-media-selection
                (:constructor chirp-media-selection-create
-                             (media-list index &optional video-inline)))
+                (media-list index &optional video-inline)))
   "One selected media item and its active inline presentation, if any."
   media-list
   index
@@ -461,7 +461,9 @@ Use FALLBACK-EXT when URL has no recognizable extension."
     (appkit-resource-demand-create
      :key resource-key
      :input (appkit-media-image-acquisition-create
-             (appkit-media-resource-create :url source :name name)
+             (appkit-media-resource-create
+              :url source
+              :name name)
              (chirp-media-cache-base source "media"))
      :loader #'chirp-media--load-image-resource
      :acquisition-identity (list 'chirp-image source)
@@ -1323,7 +1325,7 @@ When CROP-SPEC is non-nil, center-crop to that fixed box instead.
 Plain crops retain their original source for passive playback; inset crops
 remain static so playback cannot replace their composited geometry."
   (pcase-let* ((structuredp (and (listp crop-spec)
-                                (keywordp (car crop-spec))))
+                                 (keywordp (car crop-spec))))
                ((map (:width crop-width) (:height crop-height) :insets)
                 (and structuredp crop-spec))
                (width (if structuredp crop-width (car-safe crop-spec)))
@@ -1337,7 +1339,8 @@ remain static so playback cannot replace their composited geometry."
                 (appkit-media-cropped-preview-image-from-file
                  file width height)
                 (appkit-media-resource-create :file file)
-                :interaction nil :fit 'cover)))
+                :interaction nil
+                :fit 'cover)))
         (appkit-media-preview-image-from-file
          file max-width max-height))))
 

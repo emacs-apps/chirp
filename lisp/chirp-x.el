@@ -373,18 +373,18 @@ When RESTART-RUNNING is non-nil, permit one supported browser restart."
     (message "Opening X login window...")
     (condition-case error
         (let ((request
-                (browser-session-capture
-                 :url chirp-x--browser-session-url
-                 :cookies chirp-x--browser-session-cookie-names
-                 :output-file capture-file
-                 :restart-running restart-running
-                 :callback (lambda (_metadata)
+               (browser-session-capture
+                :url chirp-x--browser-session-url
+                :cookies chirp-x--browser-session-cookie-names
+                :output-file capture-file
+                :restart-running restart-running
+                :callback (lambda (_metadata)
+                            (setq settled t)
+                            (chirp-x--finish-browser-session-capture capture-file))
+                :errorback (lambda (browser-error)
                              (setq settled t)
-                             (chirp-x--finish-browser-session-capture capture-file))
-                 :errorback (lambda (browser-error)
-                              (setq settled t)
-                              (chirp-x--finish-browser-session-error
-                               capture-file restart-running browser-error)))))
+                             (chirp-x--finish-browser-session-error
+                              capture-file restart-running browser-error)))))
           (unless settled
             (setq chirp-x--browser-session-request request))
           request)
@@ -1048,9 +1048,9 @@ preallocated `url-http' buffer so url.el cannot replay or orphan the write."
 
 (cl-defun chirp-x--request
     (request-url method callback
-                 &key data content-type transaction-id errback allow-empty owner
-                 settle-on-cancel cancel-message cookie-only timeout
-                 timeout-message (response-type 'json))
+     &key data content-type transaction-id errback allow-empty owner
+     settle-on-cancel cancel-message cookie-only timeout
+     timeout-message (response-type 'json))
   "Request trusted REQUEST-URL with METHOD and call CALLBACK.
 
 DATA is encoded as UTF-8 when needed.  CONTENT-TYPE adds its corresponding
@@ -1227,7 +1227,7 @@ TIMEOUT-MESSAGE describes that terminal failure."
 
 (cl-defun chirp-x-api-request
     (service path callback &key (method 'get) query form json errback owner
-             timeout timeout-message (response-type 'json))
+     timeout timeout-message (response-type 'json))
   "Request an authenticated X API PATH from SERVICE asynchronously.
 
 SERVICE is `web' for x.com/i/api, `legacy' for api.x.com/1.1, or `caps'
@@ -1258,8 +1258,11 @@ TIMEOUT-MESSAGE describes that terminal failure."
                          (form (chirp-x--urlencode form)))
              :content-type (cond (json "application/json")
                                  (form "application/x-www-form-urlencoded"))
-             :errback error-fn :response-type response-type
-             :owner owner :timeout timeout :timeout-message timeout-message)))
+             :errback error-fn
+             :response-type response-type
+             :owner owner
+             :timeout timeout
+             :timeout-message timeout-message)))
       (chirp-x--callback-error
        (chirp-x--resignal-callback-error err))
       (error
@@ -1308,7 +1311,7 @@ readable error string.  OWNER optionally owns the transport lifecycle."
 
 (cl-defun chirp-x-upload-chat-media
     (conversation-id encrypted-file encrypted-bytes callback
-                     &key errback owner progress)
+     &key errback owner progress)
   "Upload ENCRYPTED-FILE for XChat CONVERSATION-ID.
 
 ENCRYPTED-BYTES is the exact ciphertext size.  CALLBACK receives the
@@ -1667,9 +1670,11 @@ OWNER owns a stable handle spanning metadata preparation and HTTP dispatch."
                          (chirp-x--request
                           request-url 'post
                           (lambda (payload) (finish callback payload))
-                          :data body :content-type "application/json"
+                          :data body
+                          :content-type "application/json"
                           :transaction-id transaction-id
-                          :errback #'fail :owner request-owner)))
+                          :errback #'fail
+                          :owner request-owner)))
                (chirp-x--callback-error
                 (signal (car err) (cdr err)))
                ((error quit)
@@ -1761,7 +1766,9 @@ failure."
                 query-id variables features field-toggles)
                callback request-error owner)
             (chirp-x--request
-             request-url method callback :errback request-error :owner owner)))
+             request-url method callback
+             :errback request-error
+             :owner owner)))
       (chirp-x--callback-error
        (chirp-x--resignal-callback-error err))
       (error

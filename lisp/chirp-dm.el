@@ -33,42 +33,42 @@
   "Report XChat unlock RESULT and open the inbox on success."
   (map-let (:status (:guesses-remaining remaining)) result
     (pcase status
-    ('unlocked
-     (message "XChat keys unlocked for this Chirp session")
-     (chirp-dm--open-unlocked-inbox))
-    ('incorrect-pin
-     (if remaining
-         (display-warning
-          'chirp
-          (format "Incorrect XChat PIN; %d attempt%s reported remaining"
-                  remaining (if (= remaining 1) "" "s"))
-          :warning)
-       (display-warning 'chirp "Incorrect XChat PIN" :warning)))
-    ('not-registered
-     (display-warning 'chirp "No XChat keys are registered for this PIN" :warning))
-    ('invalid-auth
-     (display-warning 'chirp "XChat Juicebox authorization was rejected" :warning))
-    ('upgrade-required
-     (display-warning 'chirp "The XChat cryptography module must be upgraded" :error))
-    ('rate-limited
-     (display-warning 'chirp "XChat key recovery is rate-limited" :warning))
-    ('no-tokens
-     (display-warning 'chirp "XChat recovery configuration has no realm tokens" :error))
-    ('key-reconstruction-failed
-     (display-warning 'chirp "XChat returned invalid recovered key material" :error))
-    ('registered-key-mismatch
-     (display-warning 'chirp "Recovered XChat keys do not match this account" :error))
-    ('ambiguous-registered-key
-     (display-warning 'chirp "Recovered XChat keys match multiple versions" :error))
-    ('assertion-failed
-     (display-warning 'chirp "The Juicebox recovery protocol rejected its state" :error))
-    ((or 'uncertain 'cancelled)
-     (display-warning
-      'chirp
-      "XChat recovery outcome is uncertain; do not retry automatically"
-      :warning))
-    (_
-     (display-warning 'chirp "XChat key recovery failed" :error)))))
+      ('unlocked
+       (message "XChat keys unlocked for this Chirp session")
+       (chirp-dm--open-unlocked-inbox))
+      ('incorrect-pin
+       (if remaining
+           (display-warning
+            'chirp
+            (format "Incorrect XChat PIN; %d attempt%s reported remaining"
+                    remaining (if (= remaining 1) "" "s"))
+            :warning)
+         (display-warning 'chirp "Incorrect XChat PIN" :warning)))
+      ('not-registered
+       (display-warning 'chirp "No XChat keys are registered for this PIN" :warning))
+      ('invalid-auth
+       (display-warning 'chirp "XChat Juicebox authorization was rejected" :warning))
+      ('upgrade-required
+       (display-warning 'chirp "The XChat cryptography module must be upgraded" :error))
+      ('rate-limited
+       (display-warning 'chirp "XChat key recovery is rate-limited" :warning))
+      ('no-tokens
+       (display-warning 'chirp "XChat recovery configuration has no realm tokens" :error))
+      ('key-reconstruction-failed
+       (display-warning 'chirp "XChat returned invalid recovered key material" :error))
+      ('registered-key-mismatch
+       (display-warning 'chirp "Recovered XChat keys do not match this account" :error))
+      ('ambiguous-registered-key
+       (display-warning 'chirp "Recovered XChat keys match multiple versions" :error))
+      ('assertion-failed
+       (display-warning 'chirp "The Juicebox recovery protocol rejected its state" :error))
+      ((or 'uncertain 'cancelled)
+       (display-warning
+        'chirp
+        "XChat recovery outcome is uncertain; do not retry automatically"
+        :warning))
+      (_
+       (display-warning 'chirp "XChat key recovery failed" :error)))))
 
 (defun chirp-dm--unlock-error (message)
   "Report XChat unlock failure MESSAGE without placing it in a DM buffer."

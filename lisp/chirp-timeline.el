@@ -209,7 +209,8 @@ positions, while the App reducer updates retained tweet and quote contents."
        view 'detach
        (and (plist-get state :items)
             (appkit-position-capture
-             :anchor-property 'chirp-entry-id :preserve-window-start t))
+             :anchor-property 'chirp-entry-id
+             :preserve-window-start t))
        (chirp--primary-feed-state-values state)))))
 
 (defun chirp-timeline--maybe-auto-load-older
@@ -218,7 +219,7 @@ positions, while the App reducer updates retained tweet and quote contents."
   (when (and (appkit-surface-live-p view)
              (numberp chirp-timeline-auto-load-threshold)
              (appkit-scroll-near-end-p position end
-                                      chirp-timeline-auto-load-threshold))
+                                       chirp-timeline-auto-load-threshold))
     (let* ((state (appkit-surface-model view))
            (type (plist-get state :type))
            (page (plist-get state :page)))
@@ -308,7 +309,9 @@ positions, while the App reducer updates retained tweet and quote contents."
   (appkit-next
    :model state
    :render (appkit-projection-change-create
-            :full-p t :frame-p t :position (or position 'preserve))
+            :full-p t
+            :frame-p t
+            :position (or position 'preserve))
    :commands commands))
 
 (defun chirp-timeline--fetch-start (_context input _observe resolve reject)
@@ -341,7 +344,9 @@ positions, while the App reducer updates retained tweet and quote contents."
 Only the Surface reducer calls this function.  The Effect runtime owns the
 transport handle, including synchronous completion and revoke-before-cancel."
   (let* ((generation
-          (chirp-timeline--generation-create :phase phase :quiet-p quiet))
+          (chirp-timeline--generation-create
+           :phase phase
+           :quiet-p quiet))
          (query (plist-get state :query))
          (status (plist-get state :status)))
     (setf (plist-get state :generation) generation
@@ -553,7 +558,8 @@ pagination/position fields, and App tweet-result reducers own cached content."
              (if quiet
                  (appkit-next-reject 'no-automatic-page)
                (appkit-next
-                :model state :render appkit-render-none
+                :model state
+                :render appkit-render-none
                 :commands
                 (list (chirp-timeline--feedback-command
                        view state (if busy "Timeline request already in progress..."
@@ -582,7 +588,8 @@ pagination/position fields, and App tweet-result reducers own cached content."
                      target nil (list (chirp-timeline--assets-command view target))))))
              (setf (appkit-next-render next)
                    (appkit-projection-change-create
-                    :full-p t :frame-p t
+                    :full-p t
+                    :frame-p t
                     :position (or (plist-get target :position) 'first))
                    (appkit-next-commands next)
                    (append (chirp-timeline--cancel-commands)
@@ -596,8 +603,10 @@ pagination/position fields, and App tweet-result reducers own cached content."
            (when-let* ((position (plist-get feed :position)))
              (setf (appkit-position-snapshot-window-snapshots position) nil)))
          (chirp-timeline--reset-request state)
-         (appkit-next :model state :render appkit-render-none
-                      :commands (chirp-timeline--cancel-commands)))
+         (appkit-next
+          :model state
+          :render appkit-render-none
+          :commands (chirp-timeline--cancel-commands)))
         ('show-pending
          (if-let* ((pending (plist-get state :pending-new-items)))
              (let ((count (length pending)))
@@ -611,10 +620,13 @@ pagination/position fields, and App tweet-result reducers own cached content."
                        view state (format "Showing %d new post%s."
                                           count (if (= count 1) "" "s"))))))
            (appkit-next-reject 'no-pending-posts)))
-        ('prepared (appkit-next :model state :render appkit-render-none))
+        ('prepared (appkit-next
+                    :model state
+                    :render appkit-render-none))
         ('assets-failed
          (appkit-next
-          :model state :render appkit-render-none
+          :model state
+          :render appkit-render-none
           :commands (list (chirp-timeline--feedback-command
                            view state (format "Timeline assets: %s" (car data))))))
         (_ (appkit-next-reject 'unknown-timeline-message))))))
@@ -684,7 +696,8 @@ pagination/position fields, and App tweet-result reducers own cached content."
        (and (plist-get state :items)
             (with-current-buffer (appkit-surface-buffer view)
               (appkit-position-capture
-               :anchor-property 'chirp-entry-id :preserve-window-start t)))))))
+               :anchor-property 'chirp-entry-id
+               :preserve-window-start t)))))))
 
 (defun chirp-timeline--refresh-primary ()
   "Check the current Appkit-owned primary timeline for new posts."
@@ -696,7 +709,7 @@ pagination/position fields, and App tweet-result reducers own cached content."
   "Insert pending new posts and move to the newest timeline entry."
   (interactive)
   (if-let* ((view (chirp-timeline--current-view))
-             ((plist-get (chirp-timeline--view-state view) :pending-new-items)))
+            ((plist-get (chirp-timeline--view-state view) :pending-new-items)))
       (chirp-timeline--dispatch view 'show-pending)
     (user-error "No new posts are waiting")))
 
@@ -728,11 +741,11 @@ pagination/position fields, and App tweet-result reducers own cached content."
                (name (or name fullName list-id))
                (owner (map-nested-elt list-info '(owner screenName)))
                (sources (chirp-timeline--list-source-labels list-info))
-         (parts (delq nil
-                      (list (and owner (format "@%s" owner))
-                            (and mode (not (string-empty-p mode)) mode)
-                            (and sources (string-join sources ", "))
-                            list-id))))
+               (parts (delq nil
+                            (list (and owner (format "@%s" owner))
+                                  (and mode (not (string-empty-p mode)) mode)
+                                  (and sources (string-join sources ", "))
+                                  list-id))))
     (if parts
         (format "%s (%s)" name (string-join parts " · "))
       name)))
@@ -872,14 +885,16 @@ QUIET suppresses automatic pagination notices."
           (or (not next-cursor) (and older (equal cursor next-cursor))))
     (appkit-surface-post
      view (appkit-projection-change-create
-           :full-p t :frame-p t :position (if older 'preserve 'first)))
+           :full-p t
+           :frame-p t
+           :position (if older 'preserve 'first)))
     (chirp-clear-status buffer)
     (chirp-media-prefetch-tweets tweets buffer)
     (chirp-enrich-quoted-tweets tweets buffer)
     (when (and older (not quiet) (= (length merged) (length current)))
       (message "%s" (if (plist-get page :exhausted-p)
-                       "No older posts."
-                     "No additional posts on this page; load more to continue.")))))
+                        "No older posts."
+                      "No additional posts on this page; load more to continue.")))))
 
 (defun chirp-timeline--fetch-collection
     (view title refresh fetch-fn &optional paginated older quiet)
@@ -908,7 +923,8 @@ QUIET keeps automatic reads and failures from interrupting the current view."
                 (chirp-set-status buffer "Load more failed; refresh to retry" 'error)
                 (appkit-surface-post
                  view (appkit-projection-change-create
-                       :frame-p t :position 'preserve)))))))
+                       :frame-p t
+                       :position 'preserve)))))))
     (setf (plist-get state :fetch-page) (and paginated fetch-fn)
           (plist-get (plist-get state :status) :phase) (if older 'older 'initial)
           (plist-get (plist-get state :status) :message) nil)
@@ -917,7 +933,9 @@ QUIET keeps automatic reads and failures from interrupting the current view."
                   (and paginated #'chirp-load-more)
                   chirp--entry-wrap-navigation (not paginated)))
     (appkit-surface-post
-     view (appkit-projection-change-create :frame-p t :position 'preserve))
+     view (appkit-projection-change-create
+           :frame-p t
+           :position 'preserve))
     (condition-case err
         (if paginated
             (funcall fetch-fn success failure count cursor)
